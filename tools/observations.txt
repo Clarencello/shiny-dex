@@ -3,7 +3,7 @@
 # Format per token: DEX  or  DEX+form-suffix (suffix appended to the species' key).
 # A bare DEX means the default form. "?" after a token marks a low-confidence identification.
 # through: highest dex number fully covered by screenshots so far.
-through: 593
+through: 773
 
 # batch 1 (IMG_4880–IMG_4895), 240 tiles
 1 2 3 3+gmax 3+mega 4 5 6 6+mega-x 6+mega-y 7 8 9 9+mega 10
@@ -59,3 +59,20 @@ through: 593
 551 552 553 554 555 555+zen 556 557 558 559 560 560+mega 561 562? 563
 564 565 566 567 568 569 570 571 572 573 574 575 576 577 578
 579 580 581 582 583 584 585 586+autumn 587 588 589 590 591 592 593
+# batch 4 (IMG_4928-4943, #594-#773)
+594 595 596 597 598 599 600 601 602 603 604 604+mega 605 606 607
+608 609 609+mega 610 611 612 613 614 615 616 617 618 618+galar 619 620
+621 622 623 623+mega 624 625 626 627 628 629 630 631 632 633 634
+635 636 637 638 639 640 641 641+therian 642 642+therian 643 644 645 645+therian 646
+646+white 646+black 647 648 648+pirouette 649 649+douse 649+shock 649+burn 649+chill 650 651 652 652+mega 653
+654 655 655+mega 656 657 658 658+mega 659 660 661 662 663 664 665 666+icy-snow?
+666+continental 666+garden 666+meadow 666+ocean 667 668 668+mega 669+white 670 671 671+orange 672 673 674 675
+676 677 678 678+female 678+male-mega 678+female-mega 679 680 681 681+blade 682 683 684 685 686
+687 687+mega 688 689 689+mega 690 691 691+mega 692 693 694 695 696 697 698
+699 700 701 701+mega 702 703 704 705 706 707 708 709 710 711? 711+large?
+712 713 713+hisui 714 715 716 716+active 717 718 718+10 718+complete 718+mega 719 719+mega 722
+723 724 725 726 727 728 729 730 731 732 733 734 735 736 737
+738 739 740 740+mega 741 741+pom-pom 741+pau 741+sensu 742 743 744 745 745+midnight 746 746+school
+747 748 749 750 751 752 753 754 755 756 757 758 759 760 761
+762 763 764 765 766 767 768 768+mega 769 770 771 772 773 773+fire 773+water
+773+fighting 773+flying 773+poison 773+ground 773+rock 773+bug 773+ghost 773+steel 773+grass 773+electric 773+psychic 773+ice 773+dragon 773+dark 773+fairy
