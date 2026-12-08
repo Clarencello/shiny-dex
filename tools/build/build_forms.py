@@ -59,10 +59,10 @@ def category(f, sp):
 
 # Categories included in the HOME list (calibrated against the 1496 total).
 INCLUDE = {"normal", "mega", "gmax", "primal", "battle_only", "eternamax"}
-EXCLUDE_IDS = {"zacian-crowned", "zamazenta-crowned",
+EXCLUDE_IDS = {"greninja-ash",  # shown in HOME but not counted in the 1496 total (user-confirmed)
                # HOME shows one entry each (user-confirmed 2026-12-08)
                "mothim-sandy", "mothim-trash"}
-PLAIN_NAME = {"mothim-plant"}  # held-item forms, revert in HOME
+PLAIN_NAME = {"mothim-plant"}
 
 out = []
 for f in forms:
