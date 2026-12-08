@@ -1,3 +1,338 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shiny Dex</title></head>
-<body style="font-family:-apple-system,sans-serif;padding:24px"><h1>Shiny Dex</h1><p>Placeholder — the tracker is being built.</p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shiny Dex</title>
+<meta name="theme-color" content="#7b68c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shiny Dex">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f4f1fb;--card:#fff;--ink:#22202b;--mute:#77738a;--line:#e3def2;--accent:#7b68c8;--have:#1f9d55;--miss:#d64545;--unk:#a9a4b8}
+@media (prefers-color-scheme:dark){:root{--bg:#16141d;--card:#221f2c;--ink:#ece9f5;--mute:#9a95ad;--line:#343042;--accent:#9d8cf0;--have:#3cc47c;--miss:#ff6b6b;--unk:#6d6880}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}
+h1{font-size:17px;margin:0;flex:1}
+.prog{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:6px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px}
+.iconbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.search{position:relative;flex:1}
+.search input{width:100%;font-size:17px;padding:10px 34px 10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);outline:none;-webkit-appearance:none}
+.search input:focus{border-color:var(--accent)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search .x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;color:var(--mute);padding:4px 8px;display:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.seg button{flex:1;border:0;background:var(--card);padding:6px 0;font-size:14px}
+.seg button.on{background:var(--accent);color:#fff}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.editnote{display:none;font-size:12px;color:var(--accent);margin-top:6px;font-weight:600}
+body.editing .editnote{display:block}
+main{padding:8px 10px calc(env(safe-area-inset-bottom) + 40px)}
+section{margin:10px 0 14px}
+section h2{font-size:15px;margin:0 2px 6px;display:flex;gap:6px;align-items:baseline}
+section h2 .no{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+section h2 .cnt{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
+section h2 .cnt.full{color:var(--have)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.t{position:relative;background:var(--card);border:2px solid transparent;border-radius:12px;padding:4px 4px 6px;text-align:center;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.t img{width:72px;height:72px;display:block;margin:0 auto}
+.t .l{font-size:11px;line-height:1.2;color:var(--mute);min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t .b{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.t.have .b{background:var(--have)}
+.t.miss{border-color:var(--miss)}
+.t.miss .b{background:var(--miss)}
+.t.miss img{opacity:.55;filter:grayscale(.6)}
+.t.unk .b{background:var(--unk)}
+.t.unk img{opacity:.7}
+.t .q{position:absolute;top:4px;left:4px;font-size:11px;background:#f0b429;color:#000;border-radius:6px;padding:0 4px;font-weight:700}
+body.editing .t{cursor:pointer}
+body.editing .t:active{transform:scale(.97)}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+#sentinel{height:1px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:86vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:16px;display:flex;flex-direction:column;gap:10px;max-height:86vh}
+.dlg h3{margin:0;font-size:17px}
+.dlg textarea{width:100%;min-height:180px;flex:1;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+.dlg .btns{display:flex;gap:8px;flex-wrap:wrap}
+.dlg .btns button{flex:1;min-width:120px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:15px}
+.dlg .btns button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:13px 4px;font-size:16px}
+.menu button small{display:block;color:var(--mute);font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:.92}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>✨ Shiny Dex</h1>
+    <span class="prog" id="prog">…</span>
+    <button class="iconbtn" id="editBtn" aria-pressed="false">✎ Edit</button>
+    <button class="iconbtn" id="menuBtn" aria-label="Menu">⋯</button>
+  </div>
+  <div class="bar"><i id="barFill" style="width:0"></i></div>
+  <div class="row">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search name, form or No." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button class="x" id="clearQ" aria-label="Clear">✕</button>
+    </div>
+  </div>
+  <div class="seg" id="seg">
+    <button data-f="all" class="on">All</button>
+    <button data-f="miss">Missing</button>
+    <button data-f="have">Have</button>
+  </div>
+  <div class="note" id="note"></div>
+  <div class="editnote">Edit mode: tap a form to switch Have ↔ Missing. Tap ✎ again when done.</div>
+</header>
+<main id="list"></main>
+<div id="sentinel"></div>
+
+<dialog id="menuDlg"><div class="dlg menu">
+  <h3>Menu</h3>
+  <button id="mMissing">📋 Unregistered shiny forms<small>English text list, ready to copy or share</small></button>
+  <button id="mShare">🔗 Share sync link<small>Open the link on your other phone to copy all progress there</small></button>
+  <button id="mCode">⬇️ Import sync code<small>Paste a code or link from your other phone or from Claude</small></button>
+  <button id="mReset">↺ Reset to built-in data<small>Discard local changes and reload the imported screenshot data</small></button>
+  <div class="btns"><button id="mClose">Close</button></div>
+</div></dialog>
+
+<dialog id="textDlg"><div class="dlg">
+  <h3 id="textTitle"></h3>
+  <textarea id="textBox" readonly></textarea>
+  <div class="btns"><button class="pri" id="textCopy">Copy</button><button id="textShare">Share…</button><button id="textClose">Close</button></div>
+</div></dialog>
+
+<dialog id="importDlg"><div class="dlg">
+  <h3>Import sync code</h3>
+  <textarea id="importBox" placeholder="Paste the sync code or link here"></textarea>
+  <div class="btns"><button class="pri" id="importGo">Import (replaces this phone’s data)</button><button id="importClose">Cancel</button></div>
+</div></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const STORE = "shinydex.v1";
+const $ = s => document.querySelector(s);
+let FORMS = [], SPECIES = {}, BY_DEX = new Map(), KEYIDX = new Map(), LISTHASH = "";
+let state = null;          // {owned:Set, through:Number, unsure:Set}
+let filter = "all", editing = false;
+
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/♀/g, "f").replace(/♂/g, "m").replace(/[^a-z0-9]/g, "");
+const pad = n => String(n).padStart(4, "0");
+
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 5); }
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ---------- storage ---------- */
+function save() {
+  localStorage.setItem(STORE, JSON.stringify({ owned: [...state.owned], through: state.through, unsure: [...state.unsure] }));
+}
+function load(builtin) {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  if (!s) { state = fromBuiltin(builtin); save(); return; }
+  state = { owned: new Set(s.owned.filter(k => KEYIDX.has(k))), through: s.through || 0, unsure: new Set(s.unsure || []) };
+  // Newer built-in data covering more dex numbers: take it for the newly covered range only.
+  if (builtin.through > state.through) {
+    const lo = state.through;
+    for (const f of FORMS) if (f.d > lo && f.d <= builtin.through) state.owned.delete(f.k);
+    for (const k of builtin.owned) { const f = FORMS[KEYIDX.get(k)]; if (f && f.d > lo) state.owned.add(k); }
+    for (const k of builtin.unsure || []) { const f = FORMS[KEYIDX.get(k)]; if (f && f.d > lo) state.unsure.add(k); }
+    state.through = builtin.through; save();
+  }
+}
+function fromBuiltin(b) { return { owned: new Set(b.owned.filter(k => KEYIDX.has(k))), through: b.through, unsure: new Set(b.unsure || []) }; }
+
+/* ---------- sync code: v1.<listhash>.<through>.<base64url bitset> ---------- */
+function encode() {
+  const bytes = new Uint8Array(Math.ceil(FORMS.length / 8));
+  FORMS.forEach((f, i) => { if (state.owned.has(f.k)) bytes[i >> 3] |= 1 << (i & 7); });
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return `v1.${LISTHASH}.${state.through}.` + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decode(code) {
+  code = code.trim(); const m = code.match(/v1\.([a-z0-9]+)\.(\d+)\.([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error("This doesn’t look like a sync code.");
+  if (m[1] !== LISTHASH) throw new Error("This code was made with a different form list version. Reload both phones and try again.");
+  const bin = atob(m[3].replace(/-/g, "+").replace(/_/g, "/"));
+  const owned = new Set();
+  FORMS.forEach((f, i) => { if ((bin.charCodeAt(i >> 3) || 0) & (1 << (i & 7))) owned.add(f.k); });
+  return { owned, through: +m[2], unsure: new Set() };
+}
+function applyImport(code) {
+  const s = decode(code);
+  state = s; save(); render(); toast(`Imported: ${countHave()} shiny forms`);
+}
+
+/* ---------- status ---------- */
+const status = f => f.d > state.through ? "unk" : state.owned.has(f.k) ? "have" : "miss";
+const countHave = () => FORMS.reduce((n, f) => n + (state.owned.has(f.k) ? 1 : 0), 0);
+
+function updateProgress() {
+  const have = countHave(), total = FORMS.length;
+  $("#prog").textContent = `${have} / ${total}`;
+  $("#barFill").style.width = (100 * have / total).toFixed(1) + "%";
+  const last = FORMS[FORMS.length - 1].d;
+  $("#note").textContent = state.through < last
+    ? `Screenshot data imported for #1–#${state.through}. Grey “?” = not imported yet.`
+    : (state.unsure.size ? `${state.unsure.size} form(s) marked “check” need a quick look in HOME.` : "");
+}
+
+/* ---------- search & render ---------- */
+function matches(q) {
+  // returns [{dex, forms:[...]}] in display order
+  const out = [];
+  const qn = norm(q), isNum = /^\d+$/.test(q.trim());
+  for (const [dex, list] of BY_DEX) {
+    let forms;
+    if (!qn) forms = list;
+    else if (isNum) forms = dex === +q.trim() ? list : null;
+    else {
+      const sp = norm(SPECIES[dex][1]);
+      if (sp.includes(qn)) forms = list;
+      else { const fs = list.filter(f => f._n.includes(qn)); forms = fs.length ? fs : null; }
+    }
+    if (!forms) continue;
+    if (filter !== "all") forms = forms.filter(f => status(f) === filter);
+    if (forms.length) out.push({ dex, forms, rank: qn && !isNum ? (norm(SPECIES[dex][1]).startsWith(qn) ? 0 : 1) : 0 });
+  }
+  if (qn) out.sort((a, b) => a.rank - b.rank || a.dex - b.dex);
+  return out;
+}
+
+let pending = [], io;
+function render() {
+  updateProgress();
+  const q = $("#q").value;
+  $("#clearQ").style.display = q ? "block" : "none";
+  const res = matches(q);
+  const list = $("#list"); list.innerHTML = "";
+  if (!res.length) { list.innerHTML = `<div class="empty">No match${filter !== "all" ? " in this filter" : ""}.</div>`; pending = []; return; }
+  pending = res; renderMore();
+}
+function renderMore() {
+  const list = $("#list"); const chunk = pending.splice(0, 40);
+  const frag = document.createDocumentFragment();
+  for (const { dex, forms } of chunk) {
+    const all = BY_DEX.get(dex), haveN = all.filter(f => state.owned.has(f.k)).length;
+    const known = dex <= state.through;
+    const sec = document.createElement("section");
+    sec.innerHTML = `<h2><span class="no">#${pad(dex)}</span>${SPECIES[dex][1]}<span class="cnt${known && haveN === all.length ? " full" : ""}">${known ? `${haveN}/${all.length}` : "not imported"}</span></h2><div class="grid"></div>`;
+    const grid = sec.lastChild;
+    for (const f of forms) grid.appendChild(tile(f));
+    frag.appendChild(sec);
+  }
+  list.appendChild(frag);
+}
+function label(f) {
+  const sp = SPECIES[f.d][1];
+  if (f.n === sp) return sp;
+  return f.n;
+}
+function tile(f) {
+  const st = status(f), d = document.createElement("div");
+  d.className = "t " + st; d.dataset.k = f.k;
+  d.innerHTML = `<img loading="lazy" decoding="async" alt="" src="sprites/${f.k}.webp"><div class="l">${label(f)}</div><span class="b">${st === "have" ? "✓" : st === "miss" ? "✕" : "?"}</span>${state.unsure.has(f.k) ? '<span class="q">check</span>' : ""}`;
+  return d;
+}
+
+$("#list").addEventListener("click", e => {
+  const t = e.target.closest(".t"); if (!t) return;
+  const f = FORMS[KEYIDX.get(t.dataset.k)];
+  if (!editing) { toast(`${f.n}: ${status(f) === "have" ? "✓ have" : status(f) === "miss" ? "✕ missing" : "not imported yet"}`); return; }
+  if (f.d > state.through) { toast("Not imported yet"); return; }
+  if (state.owned.has(f.k)) state.owned.delete(f.k); else state.owned.add(f.k);
+  state.unsure.delete(f.k);
+  save();
+  const nt = tile(f); t.replaceWith(nt);
+  const sec = nt.closest("section"), all = BY_DEX.get(f.d), haveN = all.filter(x => state.owned.has(x.k)).length;
+  const c = sec.querySelector(".cnt"); c.textContent = `${haveN}/${all.length}`; c.classList.toggle("full", haveN === all.length);
+  updateProgress();
+  toast(`${f.n}: ${state.owned.has(f.k) ? "✓ have" : "✕ missing"}`);
+});
+
+/* ---------- missing list ---------- */
+function missingText() {
+  const lines = [], miss = FORMS.filter(f => status(f) === "miss");
+  lines.push(`Unregistered shiny forms: ${miss.length} (have ${countHave()} / ${FORMS.length})`);
+  if (state.through < FORMS[FORMS.length - 1].d) lines.push(`(screenshot data covers #1–#${state.through} only)`);
+  lines.push("");
+  for (const f of miss) lines.push(`#${pad(f.d)} ${f.n}`);
+  return lines.join("\n");
+}
+
+/* ---------- dialogs ---------- */
+function showText(title, text) { $("#textTitle").textContent = title; $("#textBox").value = text; $("#textDlg").showModal(); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast("Copied"); }
+  catch (e) { const b = $("#textBox"); b.removeAttribute("readonly"); b.select(); document.execCommand("copy"); b.setAttribute("readonly", ""); toast("Copied"); }
+}
+function syncLink() { return location.origin + location.pathname + "#s=" + encode(); }
+
+$("#menuBtn").onclick = () => $("#menuDlg").showModal();
+$("#mClose").onclick = () => $("#menuDlg").close();
+$("#mMissing").onclick = () => { $("#menuDlg").close(); showText("Unregistered shiny forms", missingText()); };
+$("#mShare").onclick = async () => {
+  $("#menuDlg").close(); const url = syncLink();
+  if (navigator.share) { try { await navigator.share({ title: "Shiny Dex sync", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  showText("Sync link", url);
+};
+$("#mCode").onclick = () => { $("#menuDlg").close(); $("#importBox").value = ""; $("#importDlg").showModal(); };
+$("#mReset").onclick = async () => {
+  if (!confirm("Discard this phone’s changes and reload the built-in screenshot data?")) return;
+  $("#menuDlg").close(); state = fromBuiltin(await fetchJSON("owned.json")); save(); render(); toast("Reset done");
+};
+$("#textCopy").onclick = () => copy($("#textBox").value);
+$("#textShare").onclick = async () => { const text = $("#textBox").value; if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} } else copy(text); };
+$("#textClose").onclick = () => $("#textDlg").close();
+$("#importClose").onclick = () => $("#importDlg").close();
+$("#importGo").onclick = () => {
+  try { applyImport($("#importBox").value); $("#importDlg").close(); } catch (e) { alert(e.message); }
+};
+
+$("#editBtn").onclick = () => {
+  editing = !editing; document.body.classList.toggle("editing", editing);
+  $("#editBtn").classList.toggle("on", editing); $("#editBtn").setAttribute("aria-pressed", editing);
+  $("#editBtn").textContent = editing ? "✓ Done" : "✎ Edit";
+};
+$("#seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; for (const x of $("#seg").children) x.classList.toggle("on", x === b); render(); };
+let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 80); });
+$("#clearQ").onclick = () => { $("#q").value = ""; render(); $("#q").focus(); };
+
+/* ---------- boot ---------- */
+async function fetchJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
+(async function boot() {
+  const [data, builtin] = await Promise.all([fetchJSON("forms.json"), fetchJSON("owned.json")]);
+  FORMS = data.forms; SPECIES = data.species;
+  FORMS.forEach((f, i) => { KEYIDX.set(f.k, i); f._n = norm(f.n); if (!BY_DEX.has(f.d)) BY_DEX.set(f.d, []); BY_DEX.get(f.d).push(f); });
+  LISTHASH = hash(FORMS.map(f => f.k).join(","));
+  load(builtin);
+  const m = location.hash.match(/s=([^&]+)/);
+  if (m) {
+    history.replaceState(null, "", location.pathname);
+    try {
+      const incoming = decode(decodeURIComponent(m[1]));
+      const n = [...incoming.owned].length;
+      if (confirm(`Import synced progress (${n} shiny forms)? This replaces the data on this phone (${countHave()} now).`)) { state = incoming; save(); toast("Imported"); }
+    } catch (e) { alert(e.message); }
+  }
+  io = new IntersectionObserver(es => { if (es[0].isIntersecting && pending.length) renderMore(); }, { rootMargin: "800px" });
+  io.observe($("#sentinel"));
+  render();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})().catch(e => { $("#list").innerHTML = `<div class="empty">Failed to load: ${e.message}</div>`; });
+</script>
+</body>
+</html>
