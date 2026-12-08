@@ -8,7 +8,7 @@ through: 1025
 # batch 1 (IMG_4880–IMG_4895), 240 tiles
 1 2 3 3+gmax 3+mega 4 5 6 6+mega-x 6+mega-y 7 8 9 9+mega 10
 11 12 13 14 15 15+mega 16 17 18 18+mega 19 19+alola 20 20+alola 21
-22 23 24 25 25+partner-cap? 26 26+alola 26+mega-x 26+mega-y 27 27+alola 28 28+alola 29 30
+22 23 24 25 25+partner-cap 26 26+alola 26+mega-x 26+mega-y 27 27+alola 28 28+alola 29 30
 31 32 33 34 35 36 36+mega 37 37+alola 38 38+alola 39 40 41 42
 43 44 45 46 47 48 49 50 50+alola 51 51+alola 52 52+alola 53 53+alola
 54 55 56 57 58 59 60 61 62 63 64 65 65+mega 66 67
@@ -16,7 +16,7 @@ through: 1025
 79 80 80+mega 81 82 83 84 85 86 87 88 89 89+alola 90 91
 92 93 94 94+mega 95 96 97 98 99 100 101 102 103 103+alola 104
 105 105+alola 106 107 108 109 110 111 112 113 114 115 115+mega 116 117
-118 119 120 121 121+mega 122 123 124 125 126 127 127+mega 128 128+paldea-blaze-breed? 129
+118 119 120 121 121+mega 122 123 124 125 126 127 127+mega 128 128+paldea-blaze-breed 129
 130 130+mega 131 132 133 134 135 136 137 138 139 140 141 142 142+mega
 143 144 145 146 147 148 149 149+mega 150 150+mega-x 150+mega-y 151 152 153 154
 154+mega 155 156 157 158 159 160 160+mega 161 162 163 164 165 166 167
@@ -55,8 +55,8 @@ through: 1025
 496 497 498 499 500 500+mega 501 502 503 504 505 506 507 508 509
 510 511 512 513 514 515 516 517 518 519 520 521 522 523 524
 525 526 527 528 529 530 530+mega 531 531+mega 532 533 534 535 536 537
-538 539 540 541 542 543 544 545 545+mega 546 547 548 549 550 550+blue-striped?
-551 552 553 554 555 555+zen 556 557 558 559 560 560+mega 561 562? 563
+538 539 540 541 542 543 544 545 545+mega 546 547 548 549 550 550+blue-striped
+551 552 553 554 555 555+zen 556 557 558 559 560 560+mega 561 562 563
 564 565 566 567 568 569 570 571 572 573 574 575 576 577 578
 579 580 581 582 583 584 585 586+autumn 587 588 589 590 591 592 593
 # batch 4 (IMG_4928-4943, #594-#773)
@@ -65,11 +65,11 @@ through: 1025
 621 622 623 623+mega 624 625 626 627 628 629 630 631 632 633 634
 635 636 637 638 639 640 641 641+therian 642 642+therian 643 644 645 645+therian 646
 646+white 646+black 647 648 648+pirouette 649 649+douse 649+shock 649+burn 649+chill 650 651 652 652+mega 653
-654 655 655+mega 656 657 658 658+mega 659 660 661 662 663 664 665 666+icy-snow?
+654 655 655+mega 656 657 658 658+mega 659 660 661 662 663 664 665 666+icy-snow
 666+continental 666+garden 666+meadow 666+ocean 667 668 668+mega 669+white 670 671 671+orange 672 673 674 675
 676 677 678 678+female 678+male-mega 678+female-mega 679 680 681 681+blade 682 683 684 685 686
 687 687+mega 688 689 689+mega 690 691 691+mega 692 693 694 695 696 697 698
-699 700 701 701+mega 702 703 704 705 706 707 708 709 710 711? 711+large?
+699 700 701 701+mega 702 703 704 705 706 707 708 709 710+super 711+small 711+super
 712 713 713+hisui 714 715 716 716+active 717 718 718+10 718+complete 718+mega 719 719+mega 722
 723 724 725 726 727 728 729 730 731 732 733 734 735 736 737
 738 739 740 740+mega 741 741+pom-pom 741+pau 741+sensu 742 743 744 745 745+midnight 746 746+school
@@ -77,16 +77,16 @@ through: 1025
 762 763 764 765 766 767 768 768+mega 769 770 771 772 773 773+fire 773+water
 773+fighting 773+flying 773+poison 773+ground 773+rock 773+bug 773+ghost 773+steel 773+grass 773+electric 773+psychic 773+ice 773+dragon 773+dark 773+fairy
 # batch 5 (IMG_4944-4953, #774-#1025). Minior: Meteor + 2 cores (shiny cores look identical; colours unknown)
-774 774+red? 774+orange? 775 776 777 778 778+busted 779 780 780+mega 781 782 783 784
+774 774+red 774+blue 775 776 777 778 778+busted 779 780 780+mega 781 782 783 784
 785 786 787 788 791 792 793 794 795 796 797 798 799 800 800+dusk
 800+dawn 800+ultra 803 804 805 806 807 807+mega 808 812 813 815 816 818 818+gmax
-819 820 823 828 841 849 849+amped-gmax 849+low-key-gmax 852 858 861 869 869+vanilla-cream-berry-sweet 869+vanilla-cream-love-sweet? 869+vanilla-cream-star-sweet
-# Alcremie: shiny creams look identical; sweets cycle cleanly 5x7, read as Vanilla/Ruby/Matcha/Mint/Lemon creams
-869+vanilla-cream-clover-sweet 869+vanilla-cream-flower-sweet 869+vanilla-cream-ribbon-sweet
-869+ruby-cream-strawberry-sweet 869+ruby-cream-berry-sweet 869+ruby-cream-love-sweet 869+ruby-cream-star-sweet 869+ruby-cream-clover-sweet 869+ruby-cream-flower-sweet 869+ruby-cream-ribbon-sweet
-869+matcha-cream-strawberry-sweet 869+matcha-cream-berry-sweet 869+matcha-cream-love-sweet 869+matcha-cream-star-sweet 869+matcha-cream-clover-sweet 869+matcha-cream-flower-sweet 869+matcha-cream-ribbon-sweet
-869+mint-cream-strawberry-sweet 869+mint-cream-berry-sweet 869+mint-cream-love-sweet 869+mint-cream-star-sweet 869+mint-cream-clover-sweet 869+mint-cream-flower-sweet 869+mint-cream-ribbon-sweet
+819 820 823 828 841 849 849+amped-gmax 849+low-key-gmax 852 858 861 869+mint-cream-strawberry-sweet 869+mint-cream-berry-sweet 869+mint-cream-love-sweet 869+mint-cream-star-sweet
+# Alcremie: shiny creams look identical; sweets cycle cleanly 5x7, user confirmed creams Mint/Lemon/Salted/Ruby Swirl/Rainbow Swirl
+869+mint-cream-clover-sweet 869+mint-cream-flower-sweet 869+mint-cream-ribbon-sweet
 869+lemon-cream-strawberry-sweet 869+lemon-cream-berry-sweet 869+lemon-cream-love-sweet 869+lemon-cream-star-sweet 869+lemon-cream-clover-sweet 869+lemon-cream-flower-sweet 869+lemon-cream-ribbon-sweet
+869+salted-cream-strawberry-sweet 869+salted-cream-berry-sweet 869+salted-cream-love-sweet 869+salted-cream-star-sweet 869+salted-cream-clover-sweet 869+salted-cream-flower-sweet 869+salted-cream-ribbon-sweet
+869+ruby-swirl-strawberry-sweet 869+ruby-swirl-berry-sweet 869+ruby-swirl-love-sweet 869+ruby-swirl-star-sweet 869+ruby-swirl-clover-sweet 869+ruby-swirl-flower-sweet 869+ruby-swirl-ribbon-sweet
+869+rainbow-swirl-strawberry-sweet 869+rainbow-swirl-berry-sweet 869+rainbow-swirl-love-sweet 869+rainbow-swirl-star-sweet 869+rainbow-swirl-clover-sweet 869+rainbow-swirl-flower-sweet 869+rainbow-swirl-ribbon-sweet
 869+gmax 870 870+mega 876 876+female 880 881 882 894 895 900 902 902+female 908
 912 916 916+female 922 931+blue-plumage 932 936 937 942 957 958 959 964 964+hero 967
 970 970+mega 971 974 977 978+droopy 978+droopy-mega 979 981 982 982+three-segment 983 984 985 986
