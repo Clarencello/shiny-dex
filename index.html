@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#f4f1fb;--card:#fff;--ink:#22202b;--mute:#77738a;--line:#e3def2;--accent:#7b68c8;--have:#1f9d55;--miss:#d64545;--unk:#a9a4b8}
-@media (prefers-color-scheme:dark){:root{--bg:#16141d;--card:#221f2c;--ink:#ece9f5;--mute:#9a95ad;--line:#343042;--accent:#9d8cf0;--have:#3cc47c;--miss:#ff6b6b;--unk:#6d6880}}
+:root{--bg:#f4f1fb;--card:#fff;--ink:#22202b;--mute:#77738a;--line:#e3def2;--accent:#7b68c8;--have:#1f9d55;--miss:#e9a23b;--unk:#a9a4b8}
+@media (prefers-color-scheme:dark){:root{--bg:#16141d;--card:#221f2c;--ink:#ece9f5;--mute:#9a95ad;--line:#343042;--accent:#9d8cf0;--have:#3cc47c;--miss:#f2b85b;--unk:#6d6880}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit}
@@ -47,13 +47,11 @@ section h2 .cnt.full{color:var(--have)}
 .t .l{font-size:11px;line-height:1.2;color:var(--mute);min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .t .b{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .t.have .b{background:var(--have)}
-.t.miss{border-color:var(--miss)}
-.t.miss .b{background:var(--miss)}
+.t.miss{border-color:var(--miss);border-style:dashed}
 .t.miss img{opacity:.55;filter:grayscale(.6)}
 .t.unk .b{background:var(--unk)}
 .t.unk img{opacity:.7}
 .t.miss.lock{border-color:var(--unk);border-style:dashed}
-.t.miss.lock .b{background:var(--unk)}
 .t .q{position:absolute;top:4px;left:4px;font-size:11px;background:#f0b429;color:#000;border-radius:6px;padding:0 4px;font-weight:700}
 body.editing .t{cursor:pointer}
 body.editing .t:active{transform:scale(.97)}
@@ -90,11 +88,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
   <div class="seg" id="seg">
     <button data-f="all" class="on">All</button>
-    <button data-f="miss">Missing</button>
+    <button data-f="miss">To get</button>
     <button data-f="have">Have</button>
   </div>
   <div class="note" id="note"></div>
-  <div class="editnote">Edit mode: tap a form to switch Have ↔ Missing. Tap ✎ again when done.</div>
+  <div class="editnote">Edit mode: tap a form to switch Have ↔ To get. Tap ✎ again when done.</div>
 </header>
 <main id="list"></main>
 <div id="sentinel"></div>
@@ -190,8 +188,8 @@ function updateProgress() {
   const last = FORMS[FORMS.length - 1].d;
   const miss = FORMS.filter(f => status(f) === "miss"), lk = miss.filter(f => LOCKED.has(f.k)).length;
   $("#note").textContent = state.through < last
-    ? `Imported #1–#${state.through}. Missing so far: ${miss.length - lk} obtainable + ${lk} 🔒 locked. Grey “?” = not imported yet.`
-    : `Missing: ${miss.length - lk} obtainable + ${lk} 🔒 shiny-locked.` + (state.unsure.size ? ` ${state.unsure.size} form(s) marked “check”.` : "");
+    ? `Imported #1–#${state.through}. To get so far: ${miss.length - lk} obtainable + ${lk} 🔒 locked. Grey “?” = not imported yet.`
+    : `🎯 To get: ${miss.length - lk} obtainable + ${lk} 🔒 shiny-locked.` + (state.unsure.size ? ` ${state.unsure.size} form(s) marked “check”.` : "");
 }
 
 /* ---------- search & render ---------- */
@@ -248,14 +246,14 @@ function label(f) {
 function tile(f) {
   const st = status(f), d = document.createElement("div");
   d.className = "t " + st + (LOCKED.has(f.k) ? " lock" : ""); d.dataset.k = f.k;
-  d.innerHTML = `<img loading="lazy" decoding="async" alt="" src="sprites/${f.k}.webp"><div class="l">${LOCKED.has(f.k) ? "🔒 " : ""}${label(f)}</div><span class="b">${st === "have" ? "✓" : st === "miss" ? "✕" : "?"}</span>${state.unsure.has(f.k) ? '<span class="q">check</span>' : ""}`;
+  d.innerHTML = `<img loading="lazy" decoding="async" alt="" src="sprites/${f.k}.webp"><div class="l">${LOCKED.has(f.k) ? "🔒 " : ""}${label(f)}</div>${st === "miss" ? "" : `<span class="b">${st === "have" ? "✓" : "?"}</span>`}${state.unsure.has(f.k) ? '<span class="q">check</span>' : ""}`;
   return d;
 }
 
 $("#list").addEventListener("click", e => {
   const t = e.target.closest(".t"); if (!t) return;
   const f = FORMS[KEYIDX.get(t.dataset.k)];
-  if (!editing) { toast(`${f.n}: ${status(f) === "have" ? "✓ have" : status(f) === "miss" ? (LOCKED.has(f.k) ? "✕ missing · 🔒 shiny-locked" : "✕ missing") : "not imported yet"}`); return; }
+  if (!editing) { toast(`${f.n}: ${status(f) === "have" ? "✓ have" : status(f) === "miss" ? (LOCKED.has(f.k) ? "🔒 shiny-locked (not obtainable yet)" : "🎯 still to get") : "not imported yet"}`); return; }
   if (f.d > state.through) { toast("Not imported yet"); return; }
   if (state.owned.has(f.k)) state.owned.delete(f.k); else state.owned.add(f.k);
   state.unsure.delete(f.k);
@@ -264,7 +262,7 @@ $("#list").addEventListener("click", e => {
   const sec = nt.closest("section"), all = BY_DEX.get(f.d), haveN = all.filter(x => state.owned.has(x.k)).length;
   const c = sec.querySelector(".cnt"); c.textContent = `${haveN}/${all.length}`; c.classList.toggle("full", haveN === all.length);
   updateProgress();
-  toast(`${f.n}: ${state.owned.has(f.k) ? "✓ have" : "✕ missing"}`);
+  toast(`${f.n}: ${state.owned.has(f.k) ? "✓ have" : "🎯 still to get"}`);
 });
 
 /* ---------- missing list ---------- */
