@@ -61,8 +61,8 @@ def category(f, sp):
 INCLUDE = {"normal", "mega", "gmax", "primal", "battle_only", "eternamax"}
 EXCLUDE_IDS = {"zacian-crowned", "zamazenta-crowned",
                # HOME shows one entry each (user-confirmed 2026-12-08)
-               "mothim-sandy", "mothim-trash", "sinistea-antique", "polteageist-antique"}
-PLAIN_NAME = {"mothim-plant", "sinistea-phony", "polteageist-phony"}  # held-item forms, revert in HOME
+               "mothim-sandy", "mothim-trash"}
+PLAIN_NAME = {"mothim-plant"}  # held-item forms, revert in HOME
 
 out = []
 for f in forms:
