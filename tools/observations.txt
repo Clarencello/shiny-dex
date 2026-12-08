@@ -3,7 +3,7 @@
 # Format per token: DEX  or  DEX+form-suffix (suffix appended to the species' key).
 # A bare DEX means the default form. "?" after a token marks a low-confidence identification.
 # through: highest dex number fully covered by screenshots so far.
-through: 773
+through: 1025
 
 # batch 1 (IMG_4880–IMG_4895), 240 tiles
 1 2 3 3+gmax 3+mega 4 5 6 6+mega-x 6+mega-y 7 8 9 9+mega 10
@@ -76,3 +76,18 @@ through: 773
 747 748 749 750 751 752 753 754 755 756 757 758 759 760 761
 762 763 764 765 766 767 768 768+mega 769 770 771 772 773 773+fire 773+water
 773+fighting 773+flying 773+poison 773+ground 773+rock 773+bug 773+ghost 773+steel 773+grass 773+electric 773+psychic 773+ice 773+dragon 773+dark 773+fairy
+# batch 5 (IMG_4944-4953, #774-#1025). Minior: Meteor + 2 cores (shiny cores look identical; colours unknown)
+774 774+red? 774+orange? 775 776 777 778 778+busted 779 780 780+mega 781 782 783 784
+785 786 787 788 791 792 793 794 795 796 797 798 799 800 800+dusk
+800+dawn 800+ultra 803 804 805 806 807 807+mega 808 812 813 815 816 818 818+gmax
+819 820 823 828 841 849 849+amped-gmax 849+low-key-gmax 852 858 861 869 869+vanilla-cream-berry-sweet 869+vanilla-cream-love-sweet? 869+vanilla-cream-star-sweet
+# Alcremie: shiny creams look identical; sweets cycle cleanly 5x7, read as Vanilla/Ruby/Matcha/Mint/Lemon creams
+869+vanilla-cream-clover-sweet 869+vanilla-cream-flower-sweet 869+vanilla-cream-ribbon-sweet
+869+ruby-cream-strawberry-sweet 869+ruby-cream-berry-sweet 869+ruby-cream-love-sweet 869+ruby-cream-star-sweet 869+ruby-cream-clover-sweet 869+ruby-cream-flower-sweet 869+ruby-cream-ribbon-sweet
+869+matcha-cream-strawberry-sweet 869+matcha-cream-berry-sweet 869+matcha-cream-love-sweet 869+matcha-cream-star-sweet 869+matcha-cream-clover-sweet 869+matcha-cream-flower-sweet 869+matcha-cream-ribbon-sweet
+869+mint-cream-strawberry-sweet 869+mint-cream-berry-sweet 869+mint-cream-love-sweet 869+mint-cream-star-sweet 869+mint-cream-clover-sweet 869+mint-cream-flower-sweet 869+mint-cream-ribbon-sweet
+869+lemon-cream-strawberry-sweet 869+lemon-cream-berry-sweet 869+lemon-cream-love-sweet 869+lemon-cream-star-sweet 869+lemon-cream-clover-sweet 869+lemon-cream-flower-sweet 869+lemon-cream-ribbon-sweet
+869+gmax 870 870+mega 876 876+female 880 881 882 894 895 900 902 902+female 908
+912 916 916+female 922 931+blue-plumage 932 936 937 942 957 958 959 964 964+hero 967
+970 970+mega 971 974 977 978+droopy 978+droopy-mega 979 981 982 982+three-segment 983 984 985 986
+987 991 992 993 996 998 998+mega 1000 1002 1006 1007 1008 1013 1018

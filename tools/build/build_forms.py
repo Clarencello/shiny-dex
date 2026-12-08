@@ -66,13 +66,18 @@ for f in forms:
     p = pokemon[f["pokemon_id"]]
     sp = int(p["species_id"])
     cat = category(f, sp)
-    if cat not in INCLUDE or f["identifier"] in EXCLUDE_IDS:
+    # HOME shows Minior's Meteor Form as a single entry (confirmed by screenshot).
+    if f["identifier"] == "minior-red-meteor":
+        cat = "minior_meteor_single"
+    elif cat not in INCLUDE or f["identifier"] in EXCLUDE_IDS:
         continue
     fname, pname = form_names.get(f["id"], ("", ""))
     species = sp_names[sp]
     label = pname or (f"{species} ({fname})" if fname else species)
+    if cat == "minior_meteor_single":
+        fname, label = "Meteor Form", "Meteor Form Minior"
     out.append({
-        "key": f["identifier"],
+        "key": "minior-meteor" if cat == "minior_meteor_single" else f["identifier"],
         "dex": sp,
         "species": species,
         "form": fname,
