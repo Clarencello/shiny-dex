@@ -52,6 +52,8 @@ section h2 .cnt.full{color:var(--have)}
 .t.miss img{opacity:.55;filter:grayscale(.6)}
 .t.unk .b{background:var(--unk)}
 .t.unk img{opacity:.7}
+.t.miss.lock{border-color:var(--unk);border-style:dashed}
+.t.miss.lock .b{background:var(--unk)}
 .t .q{position:absolute;top:4px;left:4px;font-size:11px;background:#f0b429;color:#000;border-radius:6px;padding:0 4px;font-weight:700}
 body.editing .t{cursor:pointer}
 body.editing .t:active{transform:scale(.97)}
@@ -124,6 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 "use strict";
 const STORE = "shinydex.v1";
 const $ = s => document.querySelector(s);
+let LOCKED = new Set(), LOCKINFO = {};
 let FORMS = [], SPECIES = {}, BY_DEX = new Map(), KEYIDX = new Map(), LISTHASH = "";
 let state = null;          // {owned:Set, through:Number, unsure:Set}
 let filter = "all", editing = false;
@@ -185,9 +188,10 @@ function updateProgress() {
   $("#prog").textContent = `${have} / ${total}`;
   $("#barFill").style.width = (100 * have / total).toFixed(1) + "%";
   const last = FORMS[FORMS.length - 1].d;
+  const miss = FORMS.filter(f => status(f) === "miss"), lk = miss.filter(f => LOCKED.has(f.k)).length;
   $("#note").textContent = state.through < last
-    ? `Screenshot data imported for #1–#${state.through}. Grey “?” = not imported yet.`
-    : (state.unsure.size ? `${state.unsure.size} form(s) marked “check” need a quick look in HOME.` : "");
+    ? `Imported #1–#${state.through}. Missing so far: ${miss.length - lk} obtainable + ${lk} 🔒 locked. Grey “?” = not imported yet.`
+    : `Missing: ${miss.length - lk} obtainable + ${lk} 🔒 shiny-locked.` + (state.unsure.size ? ` ${state.unsure.size} form(s) marked “check”.` : "");
 }
 
 /* ---------- search & render ---------- */
@@ -243,15 +247,15 @@ function label(f) {
 }
 function tile(f) {
   const st = status(f), d = document.createElement("div");
-  d.className = "t " + st; d.dataset.k = f.k;
-  d.innerHTML = `<img loading="lazy" decoding="async" alt="" src="sprites/${f.k}.webp"><div class="l">${label(f)}</div><span class="b">${st === "have" ? "✓" : st === "miss" ? "✕" : "?"}</span>${state.unsure.has(f.k) ? '<span class="q">check</span>' : ""}`;
+  d.className = "t " + st + (LOCKED.has(f.k) ? " lock" : ""); d.dataset.k = f.k;
+  d.innerHTML = `<img loading="lazy" decoding="async" alt="" src="sprites/${f.k}.webp"><div class="l">${LOCKED.has(f.k) ? "🔒 " : ""}${label(f)}</div><span class="b">${st === "have" ? "✓" : st === "miss" ? "✕" : "?"}</span>${state.unsure.has(f.k) ? '<span class="q">check</span>' : ""}`;
   return d;
 }
 
 $("#list").addEventListener("click", e => {
   const t = e.target.closest(".t"); if (!t) return;
   const f = FORMS[KEYIDX.get(t.dataset.k)];
-  if (!editing) { toast(`${f.n}: ${status(f) === "have" ? "✓ have" : status(f) === "miss" ? "✕ missing" : "not imported yet"}`); return; }
+  if (!editing) { toast(`${f.n}: ${status(f) === "have" ? "✓ have" : status(f) === "miss" ? (LOCKED.has(f.k) ? "✕ missing · 🔒 shiny-locked" : "✕ missing") : "not imported yet"}`); return; }
   if (f.d > state.through) { toast("Not imported yet"); return; }
   if (state.owned.has(f.k)) state.owned.delete(f.k); else state.owned.add(f.k);
   state.unsure.delete(f.k);
@@ -266,10 +270,14 @@ $("#list").addEventListener("click", e => {
 /* ---------- missing list ---------- */
 function missingText() {
   const lines = [], miss = FORMS.filter(f => status(f) === "miss");
+  const obt = miss.filter(f => !LOCKED.has(f.k)), lck = miss.filter(f => LOCKED.has(f.k));
   lines.push(`Unregistered shiny forms: ${miss.length} (have ${countHave()} / ${FORMS.length})`);
   if (state.through < FORMS[FORMS.length - 1].d) lines.push(`(screenshot data covers #1–#${state.through} only)`);
-  lines.push("");
-  for (const f of miss) lines.push(`#${pad(f.d)} ${f.n}`);
+  lines.push("", `== Obtainable: ${obt.length} ==`);
+  for (const f of obt) lines.push(`#${pad(f.d)} ${f.n}`);
+  lines.push("", `== Shiny-locked: ${lck.length} ==`);
+  if (LOCKINFO.status === "draft") lines.push(`(draft shiny-lock list as of ${LOCKINFO.asOf}, not yet fully verified)`);
+  for (const f of lck) lines.push(`#${pad(f.d)} ${f.n}`);
   return lines.join("\n");
 }
 
@@ -314,7 +322,8 @@ $("#clearQ").onclick = () => { $("#q").value = ""; render(); $("#q").focus(); };
 /* ---------- boot ---------- */
 async function fetchJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
 (async function boot() {
-  const [data, builtin] = await Promise.all([fetchJSON("forms.json"), fetchJSON("owned.json")]);
+  const [data, builtin, locked] = await Promise.all([fetchJSON("forms.json"), fetchJSON("owned.json"), fetchJSON("locked.json").catch(() => ({ keys: [] }))]);
+  LOCKED = new Set(locked.keys); LOCKINFO = locked;
   FORMS = data.forms; SPECIES = data.species;
   FORMS.forEach((f, i) => { KEYIDX.set(f.k, i); f._n = norm(f.n); if (!BY_DEX.has(f.d)) BY_DEX.set(f.d, []); BY_DEX.get(f.d).push(f); });
   LISTHASH = hash(FORMS.map(f => f.k).join(","));

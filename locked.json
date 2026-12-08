@@ -1,0 +1,19 @@
+{
+  "status": "draft",
+  "asOf": "2026-12-08",
+  "note": "Forms whose shiny is currently not legitimately obtainable. DRAFT compiled from search excerpts of PokéPC 'Unreleased Shiny Pokémon' (checked 2026-09-24), Bulbapedia 'List of unobtainable Shiny Pokémon' (+draft page) and nationaldex.io; to be verified against the full Bulbapedia page.",
+  "keys": [
+    "pikachu-hoenn-cap", "pikachu-sinnoh-cap", "pikachu-unova-cap", "pikachu-kalos-cap", "pikachu-alola-cap",
+    "victini",
+    "greninja-battle-bond", "greninja-ash",
+    "floette-eternal", "floette-mega",
+    "magearna", "magearna-original", "magearna-mega", "magearna-original-mega",
+    "zarude", "zarude-dada",
+    "kubfu", "urshifu-single-strike", "urshifu-rapid-strike", "urshifu-single-strike-gmax", "urshifu-rapid-strike-gmax",
+    "glastrier", "calyrex", "calyrex-ice", "calyrex-shadow",
+    "eternatus-eternamax",
+    "ogerpon", "ogerpon-wellspring-mask", "ogerpon-hearthflame-mask", "ogerpon-cornerstone-mask",
+    "terapagos", "terapagos-terastal", "terapagos-stellar",
+    "pecharunt"
+  ]
+}
