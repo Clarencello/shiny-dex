@@ -59,7 +59,10 @@ def category(f, sp):
 
 # Categories included in the HOME list (calibrated against the 1496 total).
 INCLUDE = {"normal", "mega", "gmax", "primal", "battle_only", "eternamax"}
-EXCLUDE_IDS = {"zacian-crowned", "zamazenta-crowned"}  # held-item forms, revert in HOME
+EXCLUDE_IDS = {"zacian-crowned", "zamazenta-crowned",
+               # HOME shows one entry each (user-confirmed 2026-12-08)
+               "mothim-sandy", "mothim-trash", "sinistea-antique", "polteageist-antique"}
+PLAIN_NAME = {"mothim-plant", "sinistea-phony", "polteageist-phony"}  # held-item forms, revert in HOME
 
 out = []
 for f in forms:
@@ -74,6 +77,8 @@ for f in forms:
     fname, pname = form_names.get(f["id"], ("", ""))
     species = sp_names[sp]
     label = pname or (f"{species} ({fname})" if fname else species)
+    if f["identifier"] in PLAIN_NAME:
+        label = species
     if cat == "minior_meteor_single":
         fname, label = "Meteor Form", "Meteor Form Minior"
     out.append({
