@@ -91,3 +91,21 @@ through: 1025
 912 916 916+female 922 931+blue-plumage 932 936 937 942 957 958 959 964 964+hero 967
 970 970+mega 971 974 977 978+droopy 978+droopy-mega 979 981 982 982+three-segment 983 984 985 986
 987 991 992 993 996 998 998+mega 1000 1002 1006 1007 1008 1013 1018
+# update 2026-12-25: 170 forms the user marked in the app (from sync code, 1109 -> 1279)
+58+hisui 59+hisui 74+alola 79+galar 80+galar 101+hisui 122+galar 128+paldea-combat-breed 157+hisui 194+paldea
+199+galar 201+b 201+c 201+e 201+f 201+j 201+k 201+n 201+p 201+v
+201+w 201+question 263+galar 555+galar-standard 555+galar-zen 571+hisui 586 586+summer 586+winter 666+tundra
+666+modern 666+archipelago 666+sandstorm 666+river 666+monsoon 666+sun 669+blue 670+yellow 670+orange 670+white
+671+yellow 671+blue 671+white 676+diamond 676+debutante 676+matron 676+dandy 676+la-reine 676+kabuki 676+pharaoh
+705+hisui 706+hisui 710 710+large 711 724+hisui 745+dusk 774+yellow 774+indigo 811
+814 817 826 826+gmax 834 839 839+gmax 840 842 842+gmax
+844 844+gmax 845 845+gulping 845+gorging 848 849+low-key 851 853 854
+856 862 863 865 869 869+vanilla-cream-berry-sweet 869+vanilla-cream-love-sweet 869+vanilla-cream-star-sweet 869+vanilla-cream-clover-sweet 869+vanilla-cream-flower-sweet
+869+vanilla-cream-ribbon-sweet 869+ruby-cream-strawberry-sweet 869+ruby-cream-berry-sweet 869+ruby-cream-love-sweet 869+ruby-cream-star-sweet 869+ruby-cream-clover-sweet 869+ruby-cream-flower-sweet 869+ruby-cream-ribbon-sweet 869+matcha-cream-strawberry-sweet 869+matcha-cream-berry-sweet
+869+matcha-cream-love-sweet 869+matcha-cream-star-sweet 869+matcha-cream-clover-sweet 869+matcha-cream-flower-sweet 869+matcha-cream-ribbon-sweet 869+caramel-swirl-strawberry-sweet 869+caramel-swirl-berry-sweet 869+caramel-swirl-love-sweet 869+caramel-swirl-star-sweet 869+caramel-swirl-clover-sweet
+869+caramel-swirl-flower-sweet 869+caramel-swirl-ribbon-sweet 874 875 875+noice 877 877+hangry 879 883 884
+884+gmax 887 888 888+crowned 889 889+crowned 901 903 904 909
+911 914 915 917 918 920 921 924 925+family-of-three 926
+927 931 931+yellow-plumage 934 935 939 943 944 946 948
+951 952 952+mega 953 954 960 972 973 978 978+curly-mega
+978+stretchy 978+stretchy-mega 988 989 997 999 1005 1011 1013+masterpiece 1019
