@@ -178,7 +178,8 @@ const DEX = {
   za: { name: "Z-A", store: "shinydex.za.v1", file: "za.json", list: [], owned: new Set(), through: 0, total: 131, img: n => `sprites/za/${n}.webp`,
     note: "Hyperspace Pokédex (Legends: Z-A).", title: "Z-A (HOME Hyperspace Pokédex)" },
 };
-const go = { store: "shinydex.go.v1", file: "go.json", cnt: new Map(), through: 0, forms: [], keys: new Set(), released: new Set() };
+const go = { store: "shinydex.go.v1", file: "go.json", cnt: new Map(), through: 0, forms: [], keys: new Set(), released: new Set(), notOut: new Set() };
+const goOut = f => go.released.has(f.d) && !go.notOut.has(f.k);   // is this form's shiny out in GO (approximate)
 const VIEWS = ["go", "frlg", "za"];
 let view = "shiny", stepKey = null;
 const EXSHOW = "shinydex.ex.show", exOn = () => localStorage.getItem(EXSHOW) !== "0";
@@ -204,7 +205,7 @@ const goN = k => go.cnt.get(k) || 0;
 const gst = f => goN(f.k) ? "have" : f.d > go.through ? "unk" : "miss";
 function saveG() { localStorage.setItem(go.store, JSON.stringify({ owned: Object.fromEntries(go.cnt), through: go.through })); }
 function loadG(b, reset) {
-  const ex = new Set(b.exclude); go.forms = FORMS.filter(f => !ex.has(f.k)); go.keys = new Set(go.forms.map(f => f.k)); go.released = new Set(b.released);
+  const ex = new Set(b.exclude); go.forms = FORMS.filter(f => !ex.has(f.k)); go.keys = new Set(go.forms.map(f => f.k)); go.released = new Set(b.released); go.notOut = new Set(b.notOut || []);
   let s = null; if (!reset) try { s = JSON.parse(localStorage.getItem(go.store)); } catch (e) {}
   if (!s) s = { owned: b.owned, through: b.through };
   go.cnt = new Map(Object.entries(s.owned).filter(([k, n]) => go.keys.has(k) && n > 0)); go.through = s.through;
@@ -304,9 +305,9 @@ function updateProgress() {
   tab("shiny").textContent = `${have}/${total}`; tab("go").textContent = `${go.cnt.size}/${go.forms.length}`;
   for (const v in DEX) tab(v).textContent = `${DEX[v].owned.size}/${DEX[v].total}`;
   if (view === "go") {
-    const held = goHeld(), out = go.forms.filter(f => goN(f.k) && go.released.has(f.d)), sp = new Set(out.map(f => f.d)).size;
+    const held = goHeld(), out = go.forms.filter(goOut);
     setBar(go.cnt.size / go.forms.length);
-    $("#note").textContent = `Holding ${held}, ${held - go.cnt.size} extra. For reference: ${sp} of about ${go.released.size} species with shiny out in GO.` + (go.through < 1025 ? ` Imported up to #${pad(go.through)} so far.` : "");
+    $("#note").textContent = `Holding ${held}, ${held - go.cnt.size} extra. For reference: ${out.filter(f => goN(f.k)).length} of about ${out.length} forms with shiny out in GO.` + (go.through < 1025 ? ` Imported up to #${pad(go.through)} so far.` : "");
     return;
   }
   if (DEX[view]) {
@@ -393,7 +394,7 @@ const tellX = (x, n) => toast(`${fname(n)}: ${{ have: `✓ in ${x.name} dex`, mi
 /* GO living dex */
 function tileG(f, big) {
   const d = document.createElement("div"), n = goN(f.k), st = gst(f);
-  d.className = "t " + st + (n || go.released.has(f.d) ? "" : " lock"); d.dataset.g = f.k;
+  d.className = "t " + st + (n || goOut(f) ? "" : " lock"); d.dataset.g = f.k;
   d.innerHTML = `<img loading="lazy" decoding="async" alt="${label(f)}" src="sprites/${f.k}.webp"><div class="l">${big ? label(f) : f.d}</div>${n ? '<span class="b">✓</span>' : ""}${n > 1 ? `<span class="n">×${n}</span>` : ""}`;
   return d;
 }
@@ -402,7 +403,7 @@ function renderG(q) {
   if (qn) res.sort(byStart(qn, f => norm(fname(f.d))));
   gridOut(res, !!qn || filter === "dup", tileG);
 }
-const tellG = f => toast(`${f.n}: ${goN(f.k) ? `✓ holding ${goN(f.k)}` : gst(f) === "unk" ? "not imported yet" : go.released.has(f.d) ? "🎯 still to get in GO" : "shiny not out in GO yet"}`);
+const tellG = f => toast(`${f.n}: ${goN(f.k) ? `✓ holding ${goN(f.k)}` : gst(f) === "unk" ? "not imported yet" : goOut(f) ? "🎯 still to get in GO" : "shiny not out in GO yet"}`);
 function step(k) {
   stepKey = k; $("#step").classList.toggle("show", !!k); if (!k) return;
   $("#step span").textContent = FORMS[KEYIDX.get(k)].n; $("#step b").textContent = goN(k);
@@ -497,9 +498,9 @@ function missingTextX(x) {
   return [`Unregistered ${x.title}: ${miss.length}${x.through < x.list.length ? ` in No. 1–${x.through}` : ""} (have ${x.owned.size} / ${x.total})`, x.note, "", ...miss.map(n => `#${pad(n)} ${fname(n)}`)].join("\n");
 }
 function missingTextG() {
-  const miss = go.forms.filter(f => gst(f) === "miss"), a = miss.filter(f => go.released.has(f.d)), b = miss.filter(f => !go.released.has(f.d)), ln = f => `#${pad(f.d)} ${f.n}`;
+  const miss = go.forms.filter(f => gst(f) === "miss"), a = miss.filter(goOut), b = miss.filter(f => !goOut(f)), ln = f => `#${pad(f.d)} ${f.n}`;
   return [`GO shiny living dex, still to get: ${miss.length} (have ${go.cnt.size} / ${go.forms.length})`, go.through < 1025 ? `(imported up to #${pad(go.through)} only)` : "", "",
-    `== Species with shiny out in GO: ${a.length} ==`, "(checked per species, approximate; a listed form itself may not be out)", ...a.map(ln), "", `== Not out in GO yet, or unknown: ${b.length} ==`, ...b.map(ln)].join("\n");
+    `== Shiny out in GO: ${a.length} ==`, "(approximate, a few may be wrong)", ...a.map(ln), "", `== Not out in GO yet, or unknown: ${b.length} ==`, ...b.map(ln)].join("\n");
 }
 function dupText() {
   const d = go.forms.filter(f => goN(f.k) > 1);
