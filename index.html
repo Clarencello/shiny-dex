@@ -205,8 +205,11 @@ const goN = k => go.cnt.get(k) || 0;
 const gst = f => goN(f.k) ? "have" : f.d > go.through ? "unk" : "miss";
 function saveG() { localStorage.setItem(go.store, JSON.stringify({ owned: Object.fromEntries(go.cnt), through: go.through })); }
 function loadG(b, reset) {
-  const ex = new Set(b.exclude); go.forms = FORMS.filter(f => !ex.has(f.k)); go.keys = new Set(go.forms.map(f => f.k)); go.released = new Set(b.released); go.notOut = new Set(b.notOut || []);
   let s = null; if (!reset) try { s = JSON.parse(localStorage.getItem(go.store)); } catch (e) {}
+  const ex = new Set(b.exclude), mine = (s || b).owned;
+  go.released = new Set(b.released); go.notOut = new Set(b.notOut || []);
+  // Shiny-locked forms stay out of the GO dex too, unless GO itself has their shiny.
+  go.forms = FORMS.filter(f => mine[f.k] > 0 || (!ex.has(f.k) && (!LOCKED.has(f.k) || goOut(f)))); go.keys = new Set(go.forms.map(f => f.k));
   if (!s) s = { owned: b.owned, through: b.through };
   go.cnt = new Map(Object.entries(s.owned).filter(([k, n]) => go.keys.has(k) && n > 0)); go.through = s.through;
   if (b.through > go.through) {
