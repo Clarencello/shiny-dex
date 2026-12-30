@@ -37,6 +37,7 @@ h1{font-size:17px;margin:0;flex:1}
 body.editing .editnote{display:block}
 main{padding:8px 10px calc(env(safe-area-inset-bottom) + 40px)}
 section{margin:10px 0 14px}
+section.tail{margin-top:26px;padding-top:14px;border-top:1px solid var(--line)}
 section h2{font-size:15px;margin:0 2px 6px;display:flex;gap:6px;align-items:baseline}
 section h2 .no{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
 section h2 .cnt{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
@@ -347,6 +348,16 @@ function matches(q) {
     if (forms.length) out.push({ dex, forms, rank: qn && !isNum ? (norm(SPECIES[dex][1]).startsWith(qn) ? 0 : 1) : 0 });
   }
   if (qn) out.sort((a, b) => a.rank - b.rank || a.dex - b.dex);
+  return filter === "miss" && !qn ? tailLast(out) : out;
+}
+
+// While browsing "To get", Gigantamax and shiny-locked forms go into two sections of their own at the end.
+function tailLast(res) {
+  const tail = f => LOCKED.has(f.k) ? "lock" : f.k.endsWith("-gmax") ? "gmax" : "", all = res.flatMap(r => r.forms), pick = t => all.filter(f => tail(f) === t);
+  const out = res.map(r => ({ ...r, forms: r.forms.filter(f => !tail(f)) })).filter(r => r.forms.length);
+  const g = pick("gmax"), l = pick("lock");
+  if (g.length) out.push({ title: "Gigantamax", forms: g });
+  if (l.length) out.push({ title: "🔒 Shiny-locked", forms: l });
   return out;
 }
 
@@ -440,7 +451,13 @@ function renderMore() {
   if (pending.grid) { const g = pending.grid; for (const mk of pending.splice(0, 140)) g.appendChild(mk()); return; }
   const chunk = pending.splice(0, 40);
   const frag = document.createDocumentFragment();
-  for (const { dex, forms } of chunk) {
+  for (const { dex, forms, title } of chunk) {
+    if (title) {
+      const sec = document.createElement("section"); sec.className = "tail";
+      sec.innerHTML = `<h2>${title}<span class="no">${forms.length}</span></h2><div class="grid"></div>`;
+      for (const f of forms) sec.lastChild.appendChild(tile(f));
+      frag.appendChild(sec); continue;
+    }
     const all = BY_DEX.get(dex), haveN = all.filter(f => state.owned.has(f.k)).length;
     const known = dex <= state.through;
     const sec = document.createElement("section");
@@ -477,7 +494,7 @@ $("#list").addEventListener("click", e => {
   save();
   const nt = tile(f); t.replaceWith(nt);
   const sec = nt.closest("section"), all = BY_DEX.get(f.d), haveN = all.filter(x => state.owned.has(x.k)).length;
-  const c = sec.querySelector(".cnt"); c.textContent = `${haveN}/${all.length}`; c.classList.toggle("full", haveN === all.length);
+  const c = sec.querySelector(".cnt"); if (c) c.textContent = `${haveN}/${all.length}`; if (c) c.classList.toggle("full", haveN === all.length);
   updateProgress();
   toast(`${f.n}: ${state.owned.has(f.k) ? "✓ have" : "🎯 still to get"}`);
 });
