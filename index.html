@@ -67,19 +67,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg .btns button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
 .menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:13px 4px;font-size:16px}
 .menu button small{display:block;color:var(--mute);font-size:12px}
-#frlgBtn{padding:6px 8px}
-#frlgBtn:not(.on){filter:grayscale(1);opacity:.5}
-#frlgBtn.on{background:var(--card);border-color:var(--miss)}
+#exBtn{padding:6px 8px}
+#exBtn:not(.on){filter:grayscale(1);opacity:.5}
 h1{white-space:nowrap}
+[hidden]{display:none!important}
 .tabs{display:none;gap:6px;margin-top:8px}
-body.frlg .tabs{display:flex}
-body.frlg #prog{display:none}
-.tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 4px;font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+body.ex .tabs{display:flex}
+body.ex #prog{display:none}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 2px;font-size:14px;line-height:1.25;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tabs button.on{border-color:var(--accent);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
-.tabs button b{font-weight:500;color:var(--mute);font-size:12px}
-.chip{display:none;font-size:11px;font-weight:600;border-radius:8px;padding:1px 6px;border:1px solid var(--miss);color:var(--ink);white-space:nowrap}
+.tabs button b{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.chip{font-size:11px;font-weight:600;border-radius:8px;padding:1px 6px;border:1px solid var(--miss);color:var(--ink);white-space:nowrap}
 .chip.have{border-color:var(--have);color:var(--have)}
-body.frlg .chip{display:inline-block}
 .g7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
 .g7 .t{padding:2px 0 3px;border-radius:9px}
 .g7 .t img{width:100%;max-width:64px;height:auto;aspect-ratio:1}
@@ -87,6 +86,16 @@ body.frlg .chip{display:inline-block}
 .g7 .t .b{width:14px;height:14px;font-size:9px;top:2px;right:2px}
 .g7 .t.miss{border-color:transparent;background:none}
 .g7 .t.miss img{opacity:.3;filter:grayscale(1)}
+.g7 .t.unk img{opacity:.18;filter:grayscale(1)}
+.t .n{position:absolute;top:4px;left:4px;font-size:12px;background:var(--accent);color:#fff;border-radius:8px;padding:0 5px;font-weight:700}
+.g7 .t .n{top:1px;left:1px;font-size:10px;padding:0 4px}
+.step{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 14px;box-shadow:0 4px 20px rgba(0,0,0,.18);z-index:15;max-width:94vw}
+.step.show{display:flex}
+.step span{font-size:14px}.step b{min-width:1.4em;text-align:center;font-size:17px}
+.step button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.sw{display:flex;gap:8px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.menu .sw button{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:14px;color:var(--mute)}
+.menu .sw button.on{border-color:var(--accent);color:var(--ink);font-weight:600}
 .px img{image-rendering:pixelated}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:.92}
@@ -97,13 +106,15 @@ body.frlg .chip{display:inline-block}
   <div class="row">
     <h1>✨ Shiny Dex</h1>
     <span class="prog" id="prog">…</span>
-    <button class="iconbtn" id="frlgBtn" aria-label="Show FireRed/LeafGreen dex" aria-pressed="false">🔥</button>
+    <button class="iconbtn" id="exBtn" aria-label="Show extra dexes" aria-pressed="false">🗂</button>
     <button class="iconbtn" id="editBtn" aria-pressed="false">✎ Edit</button>
     <button class="iconbtn" id="menuBtn" aria-label="Menu">⋯</button>
   </div>
   <div class="tabs" id="tabs">
-    <button data-v="shiny">✨ Shiny <b id="tShiny"></b></button>
-    <button data-v="frlg">🔥 FRLG <b id="tFrlg"></b></button>
+    <button data-v="shiny">✨ Shiny<b></b></button>
+    <button data-v="go">📍 GO<b></b></button>
+    <button data-v="frlg">🔥 FRLG<b></b></button>
+    <button data-v="za">🌀 Z-A<b></b></button>
   </div>
   <div class="bar"><i id="barFill" style="width:0"></i></div>
   <div class="row">
@@ -116,15 +127,18 @@ body.frlg .chip{display:inline-block}
     <button data-f="all" class="on">All</button>
     <button data-f="miss">To get</button>
     <button data-f="have">Have</button>
+    <button data-f="dup" hidden>×2+</button>
   </div>
   <div class="note" id="note"></div>
-  <div class="editnote">Edit mode: tap a Pokémon to switch Have ↔ To get. Tap ✎ again when done.</div>
+  <div class="editnote"><span id="edHow"></span> Tap Done when finished.</div>
 </header>
 <main id="list"></main>
 <div id="sentinel"></div>
 
 <dialog id="menuDlg"><div class="dlg menu">
   <h3>Menu</h3>
+  <div class="sw" id="sw"><button data-v="go">📍 GO</button><button data-v="frlg">🔥 FRLG</button><button data-v="za">🌀 Z-A</button></div>
+  <button id="mDup">♻️ GO duplicates<small>Forms you hold more than once, English list</small></button>
   <button id="mMissing"><span id="mMissingT">📋 Unregistered shiny forms</span><small>English text list, ready to copy or share</small></button>
   <button id="mShare">🔗 Share sync link<small>Open the link on your other phone to copy all progress there</small></button>
   <button id="mCode">⬇️ Import sync code<small>Paste a code or link from your other phone or from Claude</small></button>
@@ -144,6 +158,7 @@ body.frlg .chip{display:inline-block}
   <div class="btns"><button class="pri" id="importGo">Import (replaces this phone’s data)</button><button id="importClose">Cancel</button></div>
 </div></dialog>
 
+<div class="step" id="step"><span></span><button data-d="-1" aria-label="One less">−</button><b></b><button data-d="1" aria-label="One more">＋</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -154,13 +169,52 @@ let LOCKED = new Set(), LOCKINFO = {};
 let FORMS = [], SPECIES = {}, BY_DEX = new Map(), KEYIDX = new Map(), LISTHASH = "";
 let state = null;          // {owned:Set, through:Number, unsure:Set}
 let filter = "all", editing = false;
-// FireRed/LeafGreen dex (HOME "Kanto Pokédex (GBA)", #1–150). Kept apart from the shiny data.
-const FSTORE = "shinydex.frlg.v1", FSHOW = "shinydex.frlg.show", FN = 150;
-let frlg = new Set(), frlgBuiltin = [], view = "shiny";
-const frlgOn = () => localStorage.getItem(FSHOW) !== "0";
-const cleanF = a => new Set(a.filter(n => Number.isInteger(n) && n >= 1 && n <= FN));
-function saveF() { localStorage.setItem(FSTORE, JSON.stringify([...frlg])); }
-function loadF() { try { const a = JSON.parse(localStorage.getItem(FSTORE)); if (Array.isArray(a)) { frlg = cleanF(a); return; } } catch (e) {} frlg = cleanF(frlgBuiltin); saveF(); }
+/* Extra dexes, each kept apart from the shiny data.
+   frlg / za: plain species dexes ("list" = national numbers in dex order).
+   go: how many of each form are held (living dex), counted on the forms that can sit in a HOME box. */
+const DEX = {
+  frlg: { name: "FRLG", store: "shinydex.frlg.v1", file: "frlg.json", list: [], owned: new Set(), through: 0, total: 150, img: n => `sprites/frlg/${n}.png`, px: true,
+    note: "Only Pokémon originally from Switch FireRed/LeafGreen count.", title: "FRLG (HOME Kanto Pokédex, GBA)" },
+  za: { name: "Z-A", store: "shinydex.za.v1", file: "za.json", list: [], owned: new Set(), through: 0, total: 131, img: n => `sprites/za/${n}.webp`,
+    note: "Hyperspace Pokédex (Legends: Z-A).", title: "Z-A (HOME Hyperspace Pokédex)" },
+};
+const go = { store: "shinydex.go.v1", file: "go.json", cnt: new Map(), through: 0, forms: [], keys: new Set(), released: new Set() };
+const VIEWS = ["go", "frlg", "za"];
+let view = "shiny", stepKey = null;
+const EXSHOW = "shinydex.ex.show", exOn = () => localStorage.getItem(EXSHOW) !== "0";
+const visKey = v => v === "frlg" ? "shinydex.frlg.show" : `shinydex.${v}.show`;
+const vis = v => exOn() && localStorage.getItem(visKey(v)) !== "0";
+const posOf = (x, n) => x.list.indexOf(n) + 1;
+const xst = (x, n) => x.owned.has(n) ? "have" : posOf(x, n) > x.through ? "unk" : "miss";
+function saveX(x) { localStorage.setItem(x.store, JSON.stringify(x.name === "FRLG" ? [...x.owned] : { owned: [...x.owned], through: x.through })); }
+function loadX(x, b, reset) {
+  x.list = b.list || Array.from({ length: b.total }, (_, i) => i + 1); x.total = b.total;
+  const bt = b.through || x.list.length; let s = null;
+  if (!reset) try { s = JSON.parse(localStorage.getItem(x.store)); } catch (e) {}
+  if (Array.isArray(s)) s = { owned: s, through: x.list.length };
+  if (!s) s = { owned: b.owned, through: bt };
+  x.owned = new Set(s.owned.filter(n => x.list.includes(n))); x.through = s.through;
+  if (bt > x.through) {   // newer built-in data: take it for the newly covered range only
+    for (const n of x.list) if (posOf(x, n) > x.through) { if (b.owned.includes(n)) x.owned.add(n); else x.owned.delete(n); }
+    x.through = bt;
+  }
+  saveX(x);
+}
+const goN = k => go.cnt.get(k) || 0;
+const gst = f => goN(f.k) ? "have" : f.d > go.through ? "unk" : "miss";
+function saveG() { localStorage.setItem(go.store, JSON.stringify({ owned: Object.fromEntries(go.cnt), through: go.through })); }
+function loadG(b, reset) {
+  const ex = new Set(b.exclude); go.forms = FORMS.filter(f => !ex.has(f.k)); go.keys = new Set(go.forms.map(f => f.k)); go.released = new Set(b.released);
+  let s = null; if (!reset) try { s = JSON.parse(localStorage.getItem(go.store)); } catch (e) {}
+  if (!s) s = { owned: b.owned, through: b.through };
+  go.cnt = new Map(Object.entries(s.owned).filter(([k, n]) => go.keys.has(k) && n > 0)); go.through = s.through;
+  if (b.through > go.through) {
+    for (const f of go.forms) if (f.d > go.through) { if (b.owned[f.k]) go.cnt.set(f.k, b.owned[f.k]); else go.cnt.delete(f.k); }
+    go.through = b.through;
+  }
+  saveG();
+}
+const goHeld = () => [...go.cnt.values()].reduce((a, n) => a + n, 0);
 
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/♀/g, "f").replace(/♂/g, "m").replace(/[^a-z0-9]/g, "");
 const pad = n => String(n).padStart(4, "0");
@@ -205,21 +259,39 @@ function decode(code) {
   FORMS.forEach((f, i) => { if ((bin.charCodeAt(i >> 3) || 0) & (1 << (i & 7))) owned.add(f.k); });
   return { owned, through: +m[2], unsure: new Set() };
 }
-// FRLG part, appended to the shiny code as "&f=f1.<base64url bitset>". Codes without it leave the FRLG data alone.
-function encodeF() {
-  const bytes = new Uint8Array(Math.ceil(FN / 8)); for (const n of frlg) bytes[(n - 1) >> 3] |= 1 << ((n - 1) & 7);
-  return "&f=f1." + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+/* Extra dexes are appended to the shiny code: &f=f1.<bits> &z=z1.<through>.<bits> &g=g1.<through>.<bits>.<index-count_...>
+   Codes without a part leave that dex alone. */
+function packBits(n, test) {
+  const b = new Uint8Array(Math.ceil(n / 8)); for (let i = 0; i < n; i++) if (test(i)) b[i >> 3] |= 1 << (i & 7);
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function decodeF(text) {
-  const m = text.match(/&f=f1\.([A-Za-z0-9_-]+)/); if (!m) return null;
-  const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), out = new Set();
-  for (let n = 1; n <= FN; n++) if ((bin.charCodeAt((n - 1) >> 3) || 0) & (1 << ((n - 1) & 7))) out.add(n);
+function unpackBits(str) { const b = atob(str.replace(/-/g, "+").replace(/_/g, "/")); return i => !!((b.charCodeAt(i >> 3) || 0) & (1 << (i & 7))); }
+function encodeX() {
+  const f = DEX.frlg, z = DEX.za; let out = "";
+  if (f.list.length) out += "&f=f1." + packBits(f.list.length, i => f.owned.has(f.list[i]));
+  if (z.list.length) out += `&z=z1.${z.through}.` + packBits(z.list.length, i => z.owned.has(z.list[i]));
+  if (go.forms.length) out += `&g=g1.${go.through}.` + packBits(FORMS.length, i => goN(FORMS[i].k) > 0) + "." + [...go.cnt].filter(([, n]) => n > 1).map(([k, n]) => KEYIDX.get(k) + "-" + n).join("_");
   return out;
 }
+function decodeX(text) {
+  const out = {}; let m, t;
+  if (m = text.match(/&f=f1\.([\w-]+)/)) { t = unpackBits(m[1]); out.frlg = { owned: new Set(DEX.frlg.list.filter((_, i) => t(i))), through: DEX.frlg.list.length }; }
+  if (m = text.match(/&z=z1\.(\d+)\.([\w-]+)/)) { t = unpackBits(m[2]); out.za = { owned: new Set(DEX.za.list.filter((_, i) => t(i))), through: +m[1] }; }
+  if (m = text.match(/&g=g1\.(\d+)\.([\w-]+)\.([\d_-]*)/)) {
+    t = unpackBits(m[2]); const cnt = new Map(); FORMS.forEach((f, i) => { if (t(i) && go.keys.has(f.k)) cnt.set(f.k, 1); });
+    for (const p of m[3].split("_").filter(Boolean)) { const [i, n] = p.split("-").map(Number); if (FORMS[i] && cnt.has(FORMS[i].k)) cnt.set(FORMS[i].k, n); }
+    out.go = { cnt, through: +m[1] };
+  }
+  return out;
+}
+const describeX = x => (x.go ? `, ${[...x.go.cnt.values()].reduce((a, n) => a + n, 0)} GO` : "") + (x.frlg ? `, ${x.frlg.owned.size} FRLG` : "") + (x.za ? `, ${x.za.owned.size} Z-A` : "");
+function applyX(x) {
+  for (const v of ["frlg", "za"]) if (x[v]) { Object.assign(DEX[v], x[v]); saveX(DEX[v]); }
+  if (x.go) { Object.assign(go, x.go); saveG(); }
+}
 function applyImport(code) {
-  const s = decode(code), f = decodeF(code);
-  state = s; save(); if (f) { frlg = f; saveF(); }
-  render(); toast(`Imported: ${countHave()} shiny forms${f ? ` + ${f.size} FRLG` : ""}`);
+  const s = decode(code), x = decodeX(code);
+  state = s; save(); applyX(x); render(); toast(`Imported: ${countHave()} shiny${describeX(x)}`);
 }
 
 /* ---------- status ---------- */
@@ -228,10 +300,19 @@ const countHave = () => FORMS.reduce((n, f) => n + (state.owned.has(f.k) ? 1 : 0
 
 function updateProgress() {
   const have = countHave(), total = FORMS.length;
-  $("#tShiny").textContent = `${have}/${total}`; $("#tFrlg").textContent = `${frlg.size}/${FN}`;
-  if (view === "frlg") {
-    $("#barFill").style.width = (100 * frlg.size / FN).toFixed(1) + "%";
-    $("#note").textContent = `🎯 To get: ${FN - frlg.size}. Only Pokémon originally from Switch FireRed/LeafGreen count.`;
+  const tab = v => $(`#tabs [data-v=${v}] b`), setBar = p => $("#barFill").style.width = (100 * p).toFixed(1) + "%";
+  tab("shiny").textContent = `${have}/${total}`; tab("go").textContent = `${go.cnt.size}/${go.forms.length}`;
+  for (const v in DEX) tab(v).textContent = `${DEX[v].owned.size}/${DEX[v].total}`;
+  if (view === "go") {
+    const held = goHeld(), out = go.forms.filter(f => goN(f.k) && go.released.has(f.d)), sp = new Set(out.map(f => f.d)).size;
+    setBar(go.cnt.size / go.forms.length);
+    $("#note").textContent = `Holding ${held}, ${held - go.cnt.size} extra. For reference: ${sp} of about ${go.released.size} species with shiny out in GO.` + (go.through < 1025 ? ` Imported up to #${pad(go.through)} so far.` : "");
+    return;
+  }
+  if (DEX[view]) {
+    const x = DEX[view], part = x.through < x.list.length;
+    setBar(x.owned.size / x.total);
+    $("#note").textContent = part ? `${x.note} Imported No. 1–${x.through} so far.` : `🎯 To get: ${x.total - x.owned.size}. ${x.note}`;
     return;
   }
   $("#prog").textContent = `${have} / ${total}`;
@@ -270,58 +351,96 @@ function render() {
   updateProgress();
   const q = $("#q").value;
   $("#clearQ").style.display = q ? "block" : "none";
-  if (view === "frlg") { renderF(q); return; }
+  if (view === "go") { renderG(q); return; }
+  if (DEX[view]) { renderX(q); return; }
   const res = matches(q);
   const list = $("#list"); list.innerHTML = "";
   if (!res.length) { list.innerHTML = `<div class="empty">No match${filter !== "all" ? " in this filter" : ""}.</div>`; pending = []; return; }
   pending = res; renderMore();
 }
-function chip(dex) {
-  if (dex > FN) return "";
-  const h = frlg.has(dex); return `<span class="chip${h ? " have" : ""}" data-n="${dex}">FRLG ${h ? "✓" : "🎯"}</span>`;
+// While searching, the species heading also tells whether FRLG / Z-A still need it.
+function chips(dex) {
+  if (!norm($("#q").value)) return "";
+  return ["frlg", "za"].map(v => {
+    const x = DEX[v]; if (!vis(v) || !x.list.includes(dex)) return "";
+    const st = xst(x, dex); return st === "unk" ? "" : `<span class="chip${st === "have" ? " have" : ""}" data-x="${v}" data-n="${dex}">${x.name} ${st === "have" ? "✓" : "🎯"}</span>`;
+  }).join("");
 }
 const fname = n => SPECIES[n][1];
-function tileF(n, big) {
-  const d = document.createElement("div"), h = frlg.has(n);
-  d.className = "t px " + (h ? "have" : "miss"); d.dataset.n = n;
-  d.innerHTML = `<img loading="lazy" decoding="async" alt="${fname(n)}" src="sprites/frlg/${n}.png"><div class="l">${big ? `#${pad(n)} ${fname(n)}` : n}</div>${h ? '<span class="b">✓</span>' : ""}`;
+function gridOut(items, big, mk) {
+  const list = $("#list"); list.innerHTML = "";
+  if (!items.length) { pending = []; list.innerHTML = `<div class="empty">${filter === "all" ? "No match in this dex" : "Nothing in this filter"}.</div>`; return; }
+  const g = document.createElement("div"); g.className = big ? "grid" : "g7"; list.appendChild(g);
+  pending = items.map(i => () => mk(i, big)); pending.grid = g; renderMore();
+}
+function hit(q, dex, name) { const qn = norm(q); return !qn || (/^\d+$/.test(q.trim()) ? dex === +q.trim() : name.includes(qn)); }
+const byStart = (q, nm) => (a, b) => !nm(a).startsWith(q) - !nm(b).startsWith(q);
+/* plain species dex: 7 per row like HOME, big tiles with names while searching */
+function tileX(v, n, big) {
+  const x = DEX[v], d = document.createElement("div"), st = xst(x, n);
+  d.className = `t ${x.px ? "px " : ""}${st}`; d.dataset.x = v; d.dataset.n = n;
+  d.innerHTML = `<img loading="lazy" decoding="async" alt="${fname(n)}" src="${x.img(n)}"><div class="l">${big ? `#${pad(n)} ${fname(n)}` : posOf(x, n)}</div>${st === "have" ? '<span class="b">✓</span>' : ""}`;
   return d;
 }
-function renderF(q) {
-  // Whole dex: 7 per row like HOME. While searching: big tiles with names.
-  const qn = norm(q), isNum = /^\d+$/.test(q.trim()), list = $("#list"), res = [];
-  pending = []; list.innerHTML = "";
-  for (let n = 1; n <= FN; n++) {
-    if (qn && !(isNum ? n === +q.trim() : norm(fname(n)).includes(qn))) continue;
-    if (filter !== "all" && frlg.has(n) !== (filter === "have")) continue;
-    res.push(n);
-  }
-  if (qn && !isNum) res.sort((a, b) => !norm(fname(a)).startsWith(qn) - !norm(fname(b)).startsWith(qn) || a - b);
-  if (!res.length) { list.innerHTML = `<div class="empty">No match${filter !== "all" ? " in this filter" : " in the FRLG dex (#1–150)"}.</div>`; return; }
-  const g = document.createElement("div"); g.className = qn ? "grid" : "g7";
-  for (const n of res) g.appendChild(tileF(n, !!qn));
-  list.appendChild(g);
+function renderX(q) {
+  const v = view, x = DEX[v], qn = norm(q), nm = n => norm(fname(n));
+  const res = x.list.filter(n => hit(q, n, nm(n)) && (filter === "all" || xst(x, n) === filter));
+  if (qn) res.sort(byStart(qn, nm));
+  gridOut(res, !!qn, (n, big) => tileX(v, n, big));
 }
-function toggleF(n) { if (frlg.has(n)) frlg.delete(n); else frlg.add(n); saveF(); updateProgress(); }
-const tellF = n => toast(`${fname(n)}: ${frlg.has(n) ? "✓ in FRLG dex" : "🎯 still to get for FRLG"}`);
+function toggleX(x, n) { if (x.owned.has(n)) x.owned.delete(n); else x.owned.add(n); saveX(x); updateProgress(); }
+const tellX = (x, n) => toast(`${fname(n)}: ${{ have: `✓ in ${x.name} dex`, miss: `🎯 still to get for ${x.name}`, unk: "not imported yet" }[xst(x, n)]}`);
+/* GO living dex */
+function tileG(f, big) {
+  const d = document.createElement("div"), n = goN(f.k), st = gst(f);
+  d.className = "t " + st + (n || go.released.has(f.d) ? "" : " lock"); d.dataset.g = f.k;
+  d.innerHTML = `<img loading="lazy" decoding="async" alt="${label(f)}" src="sprites/${f.k}.webp"><div class="l">${big ? label(f) : f.d}</div>${n ? '<span class="b">✓</span>' : ""}${n > 1 ? `<span class="n">×${n}</span>` : ""}`;
+  return d;
+}
+function renderG(q) {
+  const qn = norm(q), res = go.forms.filter(f => (hit(q, f.d, norm(fname(f.d))) || hit(q, f.d, f._n)) && (filter === "all" || (filter === "dup" ? goN(f.k) > 1 : gst(f) === filter)));
+  if (qn) res.sort(byStart(qn, f => norm(fname(f.d))));
+  gridOut(res, !!qn || filter === "dup", tileG);
+}
+const tellG = f => toast(`${f.n}: ${goN(f.k) ? `✓ holding ${goN(f.k)}` : gst(f) === "unk" ? "not imported yet" : go.released.has(f.d) ? "🎯 still to get in GO" : "shiny not out in GO yet"}`);
+function step(k) {
+  stepKey = k; $("#step").classList.toggle("show", !!k); if (!k) return;
+  $("#step span").textContent = FORMS[KEYIDX.get(k)].n; $("#step b").textContent = goN(k);
+}
+$("#step").onclick = e => {
+  const b = e.target.closest("button"); if (!b || !stepKey) return;
+  const n = Math.max(0, goN(stepKey) + +b.dataset.d); if (n) go.cnt.set(stepKey, n); else go.cnt.delete(stepKey);
+  saveG(); updateProgress(); step(stepKey);
+  const t = $(`.t[data-g="${stepKey}"]`); if (t) t.replaceWith(tileG(FORMS[KEYIDX.get(stepKey)], !t.parentNode.classList.contains("g7")));
+};
 function setView(v) {
-  view = v; for (const b of $("#tabs").children) b.classList.toggle("on", b.dataset.v === v);
-  $("#mMissingT").textContent = v === "frlg" ? "📋 Unregistered FRLG Pokémon" : "📋 Unregistered shiny forms";
-  $("#mResetT").textContent = `↺ Reset ${v === "frlg" ? "FRLG" : "shiny"} to built-in data`;
+  view = v; step(null);
+  for (const b of $("#tabs").children) b.classList.toggle("on", b.dataset.v === v);
+  $("#seg [data-f=dup]").hidden = v !== "go";
+  $("#edHow").textContent = v === "go" ? "Edit mode: tap a Pokémon, then − / ＋ to set how many you hold." : "Edit mode: tap a Pokémon to switch Have ↔ To get.";
+  if (v !== "go" && filter === "dup") setFilter("all");
+  const nm = v === "shiny" ? "shiny forms" : v === "go" ? "GO shiny forms" : DEX[v].name + " Pokémon";
+  $("#mMissingT").textContent = v === "go" ? "📋 GO shiny still to get" : `📋 Unregistered ${nm}`;
+  $("#mResetT").textContent = `↺ Reset ${v === "shiny" ? "shiny" : v === "go" ? "GO" : DEX[v].name} to built-in data`;
 }
+function setFilter(f) { filter = f; for (const x of $("#seg").children) x.classList.toggle("on", x.dataset.f === f); }
 function applyShow() {
-  const on = frlgOn(); document.body.classList.toggle("frlg", on);
-  $("#frlgBtn").classList.toggle("on", on); $("#frlgBtn").setAttribute("aria-pressed", on);
-  if (!on) setView("shiny");
+  const on = exOn() && VIEWS.some(vis); document.body.classList.toggle("ex", on);
+  $("#exBtn").classList.toggle("on", on); $("#exBtn").setAttribute("aria-pressed", on);
+  for (const v of VIEWS) { $(`#tabs [data-v=${v}]`).hidden = !vis(v); $(`#sw [data-v=${v}]`).classList.toggle("on", vis(v)); }
+  $("#mDup").hidden = !vis("go");
+  if (view !== "shiny" && !vis(view)) setView("shiny");
 }
 function renderMore() {
-  const list = $("#list"); const chunk = pending.splice(0, 40);
+  const list = $("#list");
+  if (pending.grid) { const g = pending.grid; for (const mk of pending.splice(0, 140)) g.appendChild(mk()); return; }
+  const chunk = pending.splice(0, 40);
   const frag = document.createDocumentFragment();
   for (const { dex, forms } of chunk) {
     const all = BY_DEX.get(dex), haveN = all.filter(f => state.owned.has(f.k)).length;
     const known = dex <= state.through;
     const sec = document.createElement("section");
-    sec.innerHTML = `<h2><span class="no">#${pad(dex)}</span>${SPECIES[dex][1]}${chip(dex)}<span class="cnt${known && haveN === all.length ? " full" : ""}">${known ? `${haveN}/${all.length}` : "not imported"}</span></h2><div class="grid"></div>`;
+    sec.innerHTML = `<h2><span class="no">#${pad(dex)}</span>${SPECIES[dex][1]}${chips(dex)}<span class="cnt${known && haveN === all.length ? " full" : ""}">${known ? `${haveN}/${all.length}` : "not imported"}</span></h2><div class="grid"></div>`;
     const grid = sec.lastChild;
     for (const f of forms) grid.appendChild(tile(f));
     frag.appendChild(sec);
@@ -342,9 +461,10 @@ function tile(f) {
 
 $("#list").addEventListener("click", e => {
   const c0 = e.target.closest(".chip");
-  if (c0) { const n = +c0.dataset.n; if (editing) { toggleF(n); c0.outerHTML = chip(n); } tellF(n); return; }
+  if (c0) { const n = +c0.dataset.n, x = DEX[c0.dataset.x]; if (editing) { toggleX(x, n); const h = x.owned.has(n); c0.classList.toggle("have", h); c0.textContent = `${x.name} ${h ? "✓" : "🎯"}`; } tellX(x, n); return; }
   const t = e.target.closest(".t"); if (!t) return;
-  if (t.dataset.n) { const n = +t.dataset.n; if (editing) { toggleF(n); t.replaceWith(tileF(n, !!norm($("#q").value))); } tellF(n); return; }
+  if (t.dataset.x) { const n = +t.dataset.n, x = DEX[t.dataset.x]; if (editing) { toggleX(x, n); t.replaceWith(tileX(t.dataset.x, n, !!norm($("#q").value))); } tellX(x, n); return; }
+  if (t.dataset.g) { const f = FORMS[KEYIDX.get(t.dataset.g)]; if (editing) step(f.k); else tellG(f); return; }
   const f = FORMS[KEYIDX.get(t.dataset.k)];
   if (!editing) { toast(`${f.n}: ${status(f) === "have" ? "✓ have" : status(f) === "miss" ? (LOCKED.has(f.k) ? "🔒 shiny-locked (not obtainable yet)" : "🎯 still to get") : "not imported yet"}`); return; }
   if (f.d > state.through) { toast("Not imported yet"); return; }
@@ -372,9 +492,18 @@ function missingText() {
   return lines.join("\n");
 }
 
-function missingTextF() {
-  const miss = []; for (let n = 1; n <= FN; n++) if (!frlg.has(n)) miss.push(n);
-  return [`Unregistered FRLG Pokémon: ${miss.length} (have ${frlg.size} / ${FN})`, "(HOME Kanto Pokédex (GBA); must be originally from Switch FireRed/LeafGreen)", "", ...miss.map(n => `#${pad(n)} ${fname(n)}`)].join("\n");
+function missingTextX(x) {
+  const miss = x.list.filter(n => xst(x, n) === "miss");
+  return [`Unregistered ${x.title}: ${miss.length}${x.through < x.list.length ? ` in No. 1–${x.through}` : ""} (have ${x.owned.size} / ${x.total})`, x.note, "", ...miss.map(n => `#${pad(n)} ${fname(n)}`)].join("\n");
+}
+function missingTextG() {
+  const miss = go.forms.filter(f => gst(f) === "miss"), a = miss.filter(f => go.released.has(f.d)), b = miss.filter(f => !go.released.has(f.d)), ln = f => `#${pad(f.d)} ${f.n}`;
+  return [`GO shiny living dex, still to get: ${miss.length} (have ${go.cnt.size} / ${go.forms.length})`, go.through < 1025 ? `(imported up to #${pad(go.through)} only)` : "", "",
+    `== Species with shiny out in GO: ${a.length} ==`, "(checked per species, approximate; a listed form itself may not be out)", ...a.map(ln), "", `== Not out in GO yet, or unknown: ${b.length} ==`, ...b.map(ln)].join("\n");
+}
+function dupText() {
+  const d = go.forms.filter(f => goN(f.k) > 1);
+  return [`GO shiny duplicates: ${d.length} forms, ${d.reduce((a, f) => a + goN(f.k) - 1, 0)} extra`, "", ...d.map(f => `#${pad(f.d)} ${f.n} ×${goN(f.k)}`)].join("\n");
 }
 
 /* ---------- dialogs ---------- */
@@ -383,11 +512,11 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast("Copied"); }
   catch (e) { const b = $("#textBox"); b.removeAttribute("readonly"); b.select(); document.execCommand("copy"); b.setAttribute("readonly", ""); toast("Copied"); }
 }
-function syncLink() { return location.origin + location.pathname + "#s=" + encode() + encodeF(); }
+function syncLink() { return location.origin + location.pathname + "#s=" + encode() + encodeX(); }
 
 $("#menuBtn").onclick = () => $("#menuDlg").showModal();
 $("#mClose").onclick = () => $("#menuDlg").close();
-$("#mMissing").onclick = () => { $("#menuDlg").close(); if (view === "frlg") showText("Unregistered FRLG Pokémon", missingTextF()); else showText("Unregistered shiny forms", missingText()); };
+$("#mMissing").onclick = () => { $("#menuDlg").close(); if (view === "go") showText("GO shiny still to get", missingTextG()); else if (DEX[view]) showText(`Unregistered ${DEX[view].name} Pokémon`, missingTextX(DEX[view])); else showText("Unregistered shiny forms", missingText()); };
 $("#mShare").onclick = async () => {
   $("#menuDlg").close(); const url = syncLink();
   if (navigator.share) { try { await navigator.share({ title: "Shiny Dex sync", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
@@ -395,9 +524,11 @@ $("#mShare").onclick = async () => {
 };
 $("#mCode").onclick = () => { $("#menuDlg").close(); $("#importBox").value = ""; $("#importDlg").showModal(); };
 $("#mReset").onclick = async () => {
-  if (view === "frlg") {
-    if (!confirm("Discard this phone’s FRLG changes and reload the built-in FRLG data? Shiny data is not touched.")) return;
-    $("#menuDlg").close(); frlgBuiltin = (await fetchJSON("frlg.json")).owned; frlg = cleanF(frlgBuiltin); saveF(); render(); toast("FRLG reset done"); return;
+  if (view !== "shiny") {
+    if (!confirm(`Discard this phone’s ${view === "go" ? "GO" : DEX[view].name} changes and reload the built-in data? The other dexes are not touched.`)) return;
+    $("#menuDlg").close(); step(null);
+    if (view === "go") loadG(await fetchJSON(go.file), true); else loadX(DEX[view], await fetchJSON(DEX[view].file), true);
+    render(); toast("Reset done"); return;
   }
   if (!confirm("Discard this phone’s changes and reload the built-in screenshot data?")) return;
   $("#menuDlg").close(); state = fromBuiltin(await fetchJSON("owned.json")); save(); render(); toast("Reset done");
@@ -411,36 +542,49 @@ $("#importGo").onclick = () => {
 };
 
 $("#editBtn").onclick = () => {
-  editing = !editing; document.body.classList.toggle("editing", editing);
+  editing = !editing; if (!editing) step(null); document.body.classList.toggle("editing", editing);
   $("#editBtn").classList.toggle("on", editing); $("#editBtn").setAttribute("aria-pressed", editing);
   $("#editBtn").textContent = editing ? "✓ Done" : "✎ Edit";
 };
-$("#seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; for (const x of $("#seg").children) x.classList.toggle("on", x === b); render(); };
+$("#seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; setFilter(b.dataset.f); render(); };
+$("#mDup").onclick = () => { $("#menuDlg").close(); showText("GO duplicates", dupText()); };
 let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(render, 80); });
 $("#clearQ").onclick = () => { $("#q").value = ""; render(); $("#q").focus(); };
 
 $("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === view) return; setView(b.dataset.v); render(); scrollTo(0, 0); };
-$("#frlgBtn").onclick = () => { localStorage.setItem(FSHOW, frlgOn() ? "0" : "1"); const was = view; applyShow(); if (was !== view) render(); toast(frlgOn() ? "🔥 FRLG shown" : "FRLG hidden"); };
+$("#exBtn").onclick = () => {
+  const on = !(exOn() && VIEWS.some(vis)); localStorage.setItem(EXSHOW, on ? "1" : "0");
+  if (on && !VIEWS.some(vis)) for (const v of VIEWS) localStorage.setItem(visKey(v), "1");
+  applyShow(); render(); toast(on ? "Extra dexes shown" : "Extra dexes hidden");
+};
+$("#sw").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const v = b.dataset.v, on = !vis(v);
+  if (on && !exOn()) { for (const o of VIEWS) localStorage.setItem(visKey(o), "0"); localStorage.setItem(EXSHOW, "1"); }
+  localStorage.setItem(visKey(v), on ? "1" : "0"); applyShow(); render();
+};
 
 /* ---------- boot ---------- */
 async function fetchJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
 (async function boot() {
-  const [data, builtin, locked, fr] = await Promise.all([fetchJSON("forms.json"), fetchJSON("owned.json"), fetchJSON("locked.json").catch(() => ({ keys: [] })), fetchJSON("frlg.json").catch(() => null)]);
+  const opt = u => fetchJSON(u).catch(() => null);
+  const [data, builtin, locked, fr, za, gd] = await Promise.all([fetchJSON("forms.json"), fetchJSON("owned.json"), fetchJSON("locked.json").catch(() => ({ keys: [] })), opt("frlg.json"), opt("za.json"), opt("go.json")]);
   LOCKED = new Set(locked.keys); LOCKINFO = locked;
   FORMS = data.forms; SPECIES = data.species;
   FORMS.forEach((f, i) => { KEYIDX.set(f.k, i); f._n = norm(f.n); if (!BY_DEX.has(f.d)) BY_DEX.set(f.d, []); BY_DEX.get(f.d).push(f); });
   LISTHASH = hash(FORMS.map(f => f.k).join(","));
   load(builtin);
-  if (fr) { frlgBuiltin = fr.owned; loadF(); }
+  if (fr) loadX(DEX.frlg, fr);
+  if (za) loadX(DEX.za, za);
+  if (gd) loadG(gd);
   setView("shiny"); applyShow();
   const m = location.hash.match(/s=([^&]+)/);
   if (m) {
-    const inF = decodeF(location.hash);
+    const inX = decodeX(location.hash);
     history.replaceState(null, "", location.pathname);
     try {
       const incoming = decode(decodeURIComponent(m[1]));
       const n = [...incoming.owned].length;
-      if (confirm(`Import synced progress (${n} shiny forms${inF ? ` + ${inF.size} FRLG` : ""})? This replaces the data on this phone (${countHave()} now).`)) { state = incoming; save(); if (inF) { frlg = inF; saveF(); } toast("Imported"); }
+      if (confirm(`Import synced progress (${n} shiny forms${describeX(inX)})? This replaces the data on this phone (${countHave()} now).`)) { state = incoming; save(); applyX(inX); toast("Imported"); }
     } catch (e) { alert(e.message); }
   }
   io = new IntersectionObserver(es => { if (es[0].isIntersecting && pending.length) renderMore(); }, { rootMargin: "800px" });

@@ -6,4 +6,8 @@ Pokémon HOME shiny National Pokédex tracker (1496 forms), built for quick chec
 - Progress is stored on each phone (localStorage). Move it between phones with **⋯ → Share sync link**.
 - `forms.json` — form list (generated from PokeAPI data by `tools/build/`), `owned.json` — data transcribed from HOME screenshots (`tools/observations.txt` → `python3 tools/compile_owned.py`).
 - Sprites: PokeAPI sprites repo (HOME renders), resized to 96px WebP.
-- FRLG tab (🔥 button shows/hides it): HOME "Kanto Pokédex (GBA)" progress, `frlg.json` (National Dex numbers) + `sprites/frlg/`. Stored separately from the shiny data; the sync link carries both.
+- Extra dexes, each stored apart from the shiny data; the 🗂 button shows/hides them all, the ⋯ menu switches each one. The sync link carries everything.
+  - GO: shiny living dex of Pokémon that came from GO, with how many of each form are held. `go.json`: `owned` (form key -> count), `exclude` (forms that cannot sit in a HOME box), `released` (species with shiny out in GO, approximate, dated by `asOf`).
+  - FRLG: HOME "Kanto Pokédex (GBA)", `frlg.json` + `sprites/frlg/`.
+  - Z-A: HOME Hyperspace Pokédex, `za.json` (`list` = National Dex numbers in dex order) + `sprites/za/`.
+  - `through` in `go.json` / `za.json` = how far the screenshots reach. Raising it adds only the newly covered range on phones that already have data.
