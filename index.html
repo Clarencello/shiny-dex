@@ -180,7 +180,8 @@ const DEX = {
     note: "Hyperspace Pokédex (Legends: Z-A).", title: "Z-A (HOME Hyperspace Pokédex)" },
 };
 const go = { store: "shinydex.go.v1", file: "go.json", cnt: new Map(), through: 0, forms: [], keys: new Set(), released: new Set(), notOut: new Set() };
-const goOut = f => go.released.has(f.d) && !go.notOut.has(f.k);   // is this form's shiny out in GO (approximate)
+const goListed = f => go.released.has(f.d) && !go.notOut.has(f.k);   // listed as shiny out in GO (approximate)
+const goOut = f => goN(f.k) > 0 || goListed(f);   // holding one proves it is out, even if the list is behind
 const VIEWS = ["go", "frlg", "za"];
 let view = "shiny", stepKey = null;
 const EXSHOW = "shinydex.ex.show", exOn = () => localStorage.getItem(EXSHOW) !== "0";
@@ -210,7 +211,7 @@ function loadG(b, reset) {
   const ex = new Set(b.exclude), mine = (s || b).owned;
   go.released = new Set(b.released); go.notOut = new Set(b.notOut || []);
   // Shiny-locked forms stay out of the GO dex too, unless GO itself has their shiny.
-  go.forms = FORMS.filter(f => mine[f.k] > 0 || (!ex.has(f.k) && (!LOCKED.has(f.k) || goOut(f)))); go.keys = new Set(go.forms.map(f => f.k));
+  go.forms = FORMS.filter(f => mine[f.k] > 0 || (!ex.has(f.k) && (!LOCKED.has(f.k) || goListed(f)))); go.keys = new Set(go.forms.map(f => f.k));
   if (!s) s = { owned: b.owned, through: b.through };
   go.cnt = new Map(Object.entries(s.owned).filter(([k, n]) => go.keys.has(k) && n > 0)); go.through = s.through;
   if (b.through > go.through) {
@@ -311,7 +312,7 @@ function updateProgress() {
   if (view === "go") {
     const held = goHeld(), out = go.forms.filter(goOut);
     setBar(go.cnt.size / go.forms.length);
-    $("#note").textContent = `Holding ${held}, ${held - go.cnt.size} extra. For reference: ${out.filter(f => goN(f.k)).length} of about ${out.length} forms with shiny out in GO.` + (go.through < 1025 ? ` Imported up to #${pad(go.through)} so far.` : "");
+    $("#note").textContent = `${go.cnt.size} out of about ${out.length} available in GO. Holding ${held}, ${held - go.cnt.size} extra.` + (go.through < 1025 ? ` Imported up to #${pad(go.through)} so far.` : "");
     return;
   }
   if (DEX[view]) {
