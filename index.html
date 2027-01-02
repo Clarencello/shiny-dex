@@ -166,6 +166,8 @@ body.ex #prog{display:none}
 "use strict";
 const STORE = "shinydex.v1";
 const $ = s => document.querySelector(s);
+// Forms HOME registers by itself along with another one.
+const TOGETHER = { eternatus: ["eternatus-eternamax"] };
 let LOCKED = new Set(), LOCKINFO = {};
 let FORMS = [], SPECIES = {}, BY_DEX = new Map(), KEYIDX = new Map(), LISTHASH = "";
 let state = null;          // {owned:Set, through:Number, unsure:Set}
@@ -492,12 +494,16 @@ $("#list").addEventListener("click", e => {
   if (f.d > state.through) { toast("Not imported yet"); return; }
   if (state.owned.has(f.k)) state.owned.delete(f.k); else state.owned.add(f.k);
   state.unsure.delete(f.k);
+  for (const k of TOGETHER[f.k] || []) {
+    if (state.owned.has(f.k)) state.owned.add(k); else state.owned.delete(k);
+    const o = $(`.t[data-k="${k}"]`); if (o) o.replaceWith(tile(FORMS[KEYIDX.get(k)]));
+  }
   save();
   const nt = tile(f); t.replaceWith(nt);
   const sec = nt.closest("section"), all = BY_DEX.get(f.d), haveN = all.filter(x => state.owned.has(x.k)).length;
   const c = sec.querySelector(".cnt"); if (c) c.textContent = `${haveN}/${all.length}`; if (c) c.classList.toggle("full", haveN === all.length);
   updateProgress();
-  toast(`${f.n}: ${state.owned.has(f.k) ? "✓ have" : "🎯 still to get"}`);
+  toast(`${[f.k, ...(TOGETHER[f.k] || [])].map(k => FORMS[KEYIDX.get(k)].n).join(" + ")}: ${state.owned.has(f.k) ? "✓ have" : "🎯 still to get"}`);
 });
 
 /* ---------- missing list ---------- */

@@ -1,7 +1,7 @@
 {
  "status": "verified",
- "asOf": "2026-12-08",
- "note": "Forms whose shiny has never been legitimately obtainable by any means (every generation column is ✘ or n/a) per Bulbapedia 'List of unobtainable Shiny Pokémon' wikitext (copied 2026-12-08). Forms marked ~ (events/transfer/HOME rewards) count as obtainable. Eternamax Eternatus is not obtainable by the player at all. Cross-checked: none of these appear in the user's 1109 HOME shiny registrations.",
+ "asOf": "2027-01-02",
+ "note": "Forms whose shiny has never been legitimately obtainable by any means (every generation column is ✘ or n/a) per Bulbapedia 'List of unobtainable Shiny Pokémon' wikitext (copied 2026-12-08). Forms marked ~ (events/transfer/HOME rewards) count as obtainable. Exception: Eternamax Eternatus is not listed here, because depositing a shiny Eternatus in HOME registers it as well. Cross-checked: none of these appear in the user's 1109 HOME shiny registrations.",
  "keys": [
   "pikachu-original-cap",
   "pikachu-hoenn-cap",
@@ -25,7 +25,6 @@
   "magearna-original-mega",
   "marshadow",
   "melmetal-gmax",
-  "eternatus-eternamax",
   "kubfu",
   "urshifu-single-strike",
   "urshifu-rapid-strike",
