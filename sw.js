@@ -1,5 +1,5 @@
 // Offline support: sprites cache-first (they never change), everything else network-first.
-const V = "shinydex-v10";
+const V = "shinydex-v11";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(["./", "index.html", "forms.json", "owned.json", "locked.json", "frlg.json", "za.json", "go.json"]))); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
